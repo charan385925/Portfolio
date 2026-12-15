@@ -1,0 +1,76 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import { Users, MessageSquare, Lightbulb, Clock, RefreshCw } from 'lucide-react';
+import { softSkillsData } from '../data/portfolio';
+
+const SOFT_SKILL_ICONS = {
+  Users,
+  MessageSquare,
+  Lightbulb,
+  Clock,
+  RefreshCw,
+};
+
+export default function SoftSkills() {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <section id="soft-skills" className="relative py-16 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="light-divider mb-14" aria-hidden="true" />
+
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5 }}
+          className="mb-10"
+        >
+          <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#647D91]">
+            INTERPERSONAL STRENGTHS
+          </span>
+          <h2 className="type-section-heading mt-2 font-display font-bold tracking-tight text-[#252A30]">
+            Beyond the Keyboard
+          </h2>
+        </motion.div>
+
+        <div className="flex flex-wrap items-baseline gap-x-7 gap-y-5 sm:gap-x-10 sm:gap-y-6">
+          {softSkillsData.map((skill, idx) => {
+            const Icon = SOFT_SKILL_ICONS[skill.icon] || Lightbulb;
+            return (
+              <motion.div
+                key={skill.title}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                className="group inline-flex items-center gap-3"
+              >
+                <Icon
+                  className="h-5 w-5 shrink-0 text-[#647D91]"
+                  aria-hidden="true"
+                />
+                <span
+                  className={`font-display tracking-tight text-[#252A30] ${
+                    skill.emphasis === 'bold'
+                      ? 'text-2xl font-extrabold sm:text-3xl'
+                      : 'text-xl font-semibold sm:text-2xl'
+                  }`}
+                >
+                  {skill.title}
+                </span>
+                {idx < softSkillsData.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-2 hidden text-xl font-light text-[#DCE2E8] sm:inline-block"
+                  >
+                    /
+                  </span>
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E3E9EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#647D91" stroke-width="2" stroke-opacity="0.45"/>
+  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#252A30" font-family="Plus Jakarta Sans, Manrope, sans-serif" font-weight="700" font-size="25" letter-spacing="-1">CT</text>
+</svg>
