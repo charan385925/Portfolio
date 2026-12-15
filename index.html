@@ -1,40 +1,45 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Charan Tummala | Aspiring Data Analyst &amp; Full Stack Developer</title>
     <meta
       name="description"
-      content="Explore the portfolio of Tummala Ram Sri Charan, a Computer Science undergraduate passionate about Data Analytics, Database Management, Business Intelligence, and Full Stack Development."
+      content="Explore the interactive 3D portfolio of Tummala Ram Sri Charan, a Computer Science undergraduate passionate about Data Analytics, Database Management, Business Intelligence, and Full Stack Development."
     />
     <meta
       name="keywords"
-      content="Charan Tummala, Tummala Ram Sri Charan, Data Analyst, Business Intelligence, SQL, Python, BITS Pilani, Portfolio"
+      content="Charan Tummala, Tummala Ram Sri Charan, Data Analyst, Three.js Portfolio, SQL, Python, BITS Pilani"
     />
     <meta name="author" content="Tummala Ram Sri Charan" />
-    <meta name="theme-color" content="#F4F6F8" />
+    <meta name="theme-color" content="#F5F7FA" />
 
     <!-- Open Graph Metadata -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Charan Tummala | Aspiring Data Analyst &amp; Full Stack Developer" />
     <meta
       property="og:description"
-      content="Explore the portfolio of Tummala Ram Sri Charan, transforming raw data into meaningful insights and building modern digital solutions."
+      content="Explore the interactive 3D portfolio of Tummala Ram Sri Charan, transforming raw data into meaningful insights and building modern digital solutions."
     />
     <meta property="og:image" content="/images/avatar-suit.jpg" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Charan Tummala | Aspiring Data Analyst &amp; Full Stack Developer" />
-    <meta
-      name="twitter:description"
-      content="Explore the portfolio of Tummala Ram Sri Charan, transforming raw data into meaningful insights and building modern digital solutions."
-    />
-
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Light Editorial Typography: Plus Jakarta Sans, Manrope, Inter, JetBrains Mono -->
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('charan-portfolio-theme');
+          if (t === 'light' || t === 'dark' || t === 'professional') {
+            document.documentElement.setAttribute('data-theme', t);
+            if (t === 'dark') document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,7 +47,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F4F6F8] text-[#252A30] antialiased selection:bg-[#647D91]/20 selection:text-[#252A30]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

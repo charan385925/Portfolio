@@ -16,19 +16,19 @@ export default function SoftSkills() {
   return (
     <section id="soft-skills" className="relative py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="light-divider mb-14" aria-hidden="true" />
+        <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.5 }}
           className="mb-10"
         >
-          <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#647D91]">
+          <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             INTERPERSONAL STRENGTHS
           </span>
-          <h2 className="type-section-heading mt-2 font-display font-bold tracking-tight text-[#252A30]">
+          <h2 className="type-section-heading mt-2 font-display font-bold tracking-tight text-[var(--text-primary)]">
             Beyond the Keyboard
           </h2>
         </motion.div>
@@ -41,16 +41,16 @@ export default function SoftSkills() {
                 key={skill.title}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.45, delay: idx * 0.06 }}
                 className="group inline-flex items-center gap-3"
               >
                 <Icon
-                  className="h-5 w-5 shrink-0 text-[#647D91]"
+                  className="h-5 w-5 shrink-0 text-[var(--accent)]"
                   aria-hidden="true"
                 />
                 <span
-                  className={`font-display tracking-tight text-[#252A30] ${
+                  className={`font-display tracking-tight text-[var(--text-primary)] ${
                     skill.emphasis === 'bold'
                       ? 'text-2xl font-extrabold sm:text-3xl'
                       : 'text-xl font-semibold sm:text-2xl'
@@ -61,7 +61,7 @@ export default function SoftSkills() {
                 {idx < softSkillsData.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className="ml-2 hidden text-xl font-light text-[#DCE2E8] sm:inline-block"
+                    className="ml-2 hidden text-xl font-light text-[var(--border)] sm:inline-block"
                   >
                     /
                   </span>

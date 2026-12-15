@@ -33,58 +33,60 @@ export default function Certifications() {
   return (
     <section id="certifications" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="light-divider mb-14" aria-hidden="true" />
+        <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.5 }}
           className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
         >
           <div className="flex items-baseline gap-3">
-            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#647D91]">
+            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[var(--accent)]">
               05 /
             </span>
-            <h2 className="type-section-heading font-display font-bold tracking-tight text-[#252A30]">
+            <h2 className="type-section-heading font-display font-bold tracking-tight text-[var(--text-primary)]">
               Certifications
             </h2>
           </div>
-          <p className="max-w-md text-sm text-[#626B75] sm:text-base">
+          <p className="max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
             Verified credentials and continuous learning milestones.
           </p>
         </motion.div>
 
-        <div className="divide-y divide-[#DCE2E8] border-y border-[#DCE2E8]">
+        <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {certificationsData.map((cert, idx) => (
             <motion.article
               key={cert.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.5, delay: idx * 0.08 }}
               className="grid gap-8 py-9 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#647D91]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
                   {cert.issuer}
                 </p>
-                <p className="mt-1.5 font-display text-lg font-bold text-[#252A30]">
+                <p className="mt-1.5 font-display text-lg font-bold text-[var(--text-primary)]">
                   {cert.date}
                 </p>
-                <p className="mt-1 text-xs text-[#626B75]">{cert.issuedDetail}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {cert.issuedDetail}
+                </p>
               </div>
 
               <div className={cert.available ? 'lg:col-span-6' : 'lg:col-span-9'}>
-                <h3 className="type-subheading font-display font-bold text-[#252A30]">
+                <h3 className="type-subheading font-display font-bold text-[var(--text-primary)]">
                   {cert.title}
                 </h3>
                 {cert.displaySubtitle && cert.displaySubtitle !== cert.title && (
-                  <p className="mt-1 text-xs font-medium text-[#647D91]">
+                  <p className="mt-1 text-xs font-medium text-[var(--accent)]">
                     {cert.displaySubtitle}
                   </p>
                 )}
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#626B75] sm:text-base">
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                   {cert.description}
                 </p>
 
@@ -94,7 +96,7 @@ export default function Certifications() {
                       <button
                         type="button"
                         onClick={() => setPreviewCert(cert)}
-                        className="editorial-link group gap-1.5 text-sm font-semibold text-[#252A30] transition-colors hover:text-[#647D91]"
+                        className="editorial-link group gap-1.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
                       >
                         <span>View Certificate</span>
                         <ArrowUpRight
@@ -106,7 +108,7 @@ export default function Certifications() {
                       <a
                         href={cert.fileUrl}
                         download={cert.fileName}
-                        className="editorial-link group gap-1.5 text-sm font-semibold text-[#647D91] transition-colors hover:text-[#252A30]"
+                        className="editorial-link group gap-1.5 text-sm font-semibold text-[var(--accent)] transition-colors hover:text-[var(--text-primary)]"
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
                         <span>Download Certificate</span>
@@ -117,7 +119,7 @@ export default function Certifications() {
                           href={cert.verifyUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="editorial-link group gap-1.5 text-sm font-medium text-[#626B75] transition-colors hover:text-[#252A30]"
+                          className="editorial-link group gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                         >
                           <span>Credly Verification</span>
                           <ArrowUpRight
@@ -128,8 +130,8 @@ export default function Certifications() {
                       )}
                     </>
                   ) : (
-                    <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#626B75]">
-                      <Clock className="h-3.5 w-3.5 text-[#647D91]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                      <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                       <span>Certificate PDF pending upload</span>
                     </span>
                   )}
@@ -143,9 +145,9 @@ export default function Certifications() {
                     data-cursor="view"
                     onClick={() => setPreviewCert(cert)}
                     aria-label={`Preview ${cert.title} PDF`}
-                    className="group relative block w-full overflow-hidden rounded-xl border border-[#DCE2E8] bg-white text-left transition-colors hover:border-[#647D91]"
+                    className="group relative block w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] text-left transition-colors hover:border-[var(--accent)]"
                   >
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#F4F6F8]">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--bg-primary)]">
                       <iframe
                         src={`${cert.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
                         title={`${cert.title} thumbnail`}
@@ -153,13 +155,13 @@ export default function Certifications() {
                         className="pointer-events-none h-full w-full scale-105 border-0"
                       />
                     </div>
-                    <div className="flex items-center justify-between border-t border-[#DCE2E8] px-3 py-2 text-xs text-[#626B75] group-hover:text-[#252A30]">
+                    <div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
                       <span className="inline-flex items-center gap-1.5">
-                        <FileText className="h-3.5 w-3.5 text-[#647D91]" aria-hidden="true" />
+                        <FileText className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                         PDF Preview
                       </span>
                       <ArrowUpRight
-                        className="h-3.5 w-3.5 text-[#647D91] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        className="h-3.5 w-3.5 text-[var(--accent)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </div>
@@ -179,7 +181,8 @@ export default function Certifications() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setPreviewCert(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#252A30]/45 p-4 backdrop-blur-md"
+            style={{ backgroundColor: 'var(--modal-backdrop)' }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
             aria-labelledby="cert-modal-title"
@@ -189,17 +192,17 @@ export default function Certifications() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#DCE2E8] bg-white p-5 shadow-2xl sm:p-6"
+              className="relative flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE2E8] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
                 <div>
                   <h3
                     id="cert-modal-title"
-                    className="font-display text-lg font-bold text-[#252A30] sm:text-xl"
+                    className="font-display text-lg font-bold text-[var(--text-primary)] sm:text-xl"
                   >
                     {previewCert.title}
                   </h3>
-                  <p className="text-xs text-[#626B75]">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     {previewCert.issuer} · {previewCert.issuedDetail}
                   </p>
                 </div>
@@ -209,7 +212,7 @@ export default function Certifications() {
                     href={previewCert.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="editorial-link gap-1.5 text-xs font-semibold text-[#252A30] hover:text-[#647D91]"
+                    className="editorial-link gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Open in New Tab</span>
@@ -217,7 +220,7 @@ export default function Certifications() {
                   <a
                     href={previewCert.fileUrl}
                     download={previewCert.fileName}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#252A30] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#647D91]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Download</span>
@@ -226,14 +229,14 @@ export default function Certifications() {
                     type="button"
                     onClick={() => setPreviewCert(null)}
                     aria-label="Close certificate preview"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE2E8] text-[#626B75] hover:text-[#252A30]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-[#DCE2E8] bg-[#F4F6F8]">
+              <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]">
                 <iframe
                   src={previewCert.fileUrl}
                   title={`${previewCert.title} PDF Preview`}

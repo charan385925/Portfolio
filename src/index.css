@@ -2,28 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --bg-primary: #F4F6F8;
-    --bg-secondary: #E3E9EF;
-    --bg-navbar: #FFFFFF;
-    --text-primary: #252A30;
-    --text-secondary: #626B75;
-    --accent-steel: #647D91;
-    --border-hairline: #DCE2E8;
-  }
+/* =========================================================
+   Three-Mode Global Theme Variables
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  --bg-primary: #F5F7FA;
+  --bg-secondary: #DFE7EF;
+  --surface: #FFFFFF;
+  --surface-translucent: rgba(255, 255, 255, 0.85);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --text-primary: #202832;
+  --text-secondary: #536D88;
+  --accent: #7894B5;
+  --accent-secondary: #536D88;
+  --accent-contrast: #FFFFFF;
+  --border: #DCE3EB;
+  --hero-gradient: linear-gradient(135deg, #F5F7FA 0%, #EBF0F6 52%, #DFE7EF 100%);
+  --modal-backdrop: rgba(32, 40, 50, 0.45);
+  --grid-dot: rgba(120, 148, 181, 0.22);
+  --portrait-filter: grayscale(100%) contrast(1.04);
+}
 
+[data-theme="dark"] {
+  --bg-primary: #080C14;
+  --bg-secondary: #121C2C;
+  --surface: #182334;
+  --surface-translucent: rgba(24, 35, 52, 0.78);
+  --nav-bg: rgba(8, 12, 20, 0.86);
+  --text-primary: #E8EDF5;
+  --text-secondary: #A0AEC0;
+  --accent: #6699FF;
+  --accent-secondary: #4B7BE5;
+  --accent-contrast: #080C14;
+  --border: #25364D;
+  --hero-gradient: linear-gradient(135deg, #080C14 0%, #0E1624 55%, #121C2C 100%);
+  --modal-backdrop: rgba(4, 7, 14, 0.76);
+  --grid-dot: rgba(102, 153, 255, 0.16);
+  --portrait-filter: grayscale(100%) contrast(1.08) brightness(0.96);
+}
+
+[data-theme="professional"] {
+  --bg-primary: #FAF8F3;
+  --bg-secondary: #E8E2D6;
+  --surface: #FFFFFF;
+  --surface-translucent: rgba(255, 255, 255, 0.92);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --text-primary: #292722;
+  --text-secondary: #65635F;
+  --accent: #24354B;
+  --accent-secondary: #B5A58A;
+  --accent-contrast: #FAF8F3;
+  --border: #DFD8C8;
+  --hero-gradient: linear-gradient(135deg, #FAF8F3 0%, #F3EFE5 55%, #E8E2D6 100%);
+  --modal-backdrop: rgba(41, 39, 34, 0.45);
+  --grid-dot: rgba(181, 165, 138, 0.22);
+  --portrait-filter: grayscale(100%) contrast(1.05);
+}
+
+@layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F4F6F8;
-    color: #252A30;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     font-family: 'Inter', system-ui, sans-serif;
   }
 
   body {
-    background-color: #F4F6F8;
-    color: #252A30;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -31,22 +80,19 @@
   }
 }
 
-/* Custom Minimalist Scrollbar */
+/* Custom Theme-Aware Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F6F8;
+  background: var(--bg-primary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B9C5D0;
+  background: var(--accent);
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #647D91;
+  opacity: 0.7;
 }
 
 /* Custom Cursor Active Mode on Desktop Fine Pointers */
@@ -97,15 +143,14 @@
   line-height: 1.12;
 }
 
-/* Hairline Editorial Dividers */
-.light-divider {
+/* Hairline Theme-Aware Divider */
+.theme-divider {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    #DCE2E8 20%,
-    #CFD8E1 50%,
-    #DCE2E8 80%,
+    var(--border) 20%,
+    var(--border) 80%,
     transparent 100%
   );
 }
@@ -124,7 +169,7 @@
   bottom: -2px;
   height: 1.5px;
   width: 100%;
-  background: #252A30;
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -138,11 +183,11 @@
 
 /* Subtle Dotted Grid Pattern */
 .bg-dotted-grid {
-  background-image: radial-gradient(rgba(100, 125, 145, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
-/* Hide horizontal scrollbar on mobile category tabs */
+/* Marquee Pause Utility */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

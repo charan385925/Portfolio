@@ -46,7 +46,8 @@ export default function ProfileModal({ isOpen, onClose, triggerRef }) {
           exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#252A30]/45 p-4 backdrop-blur-md"
+          style={{ backgroundColor: 'var(--modal-backdrop)' }}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-modal-name"
@@ -57,19 +58,19 @@ export default function ProfileModal({ isOpen, onClose, triggerRef }) {
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-[#DCE2E8] bg-white p-6 shadow-2xl sm:p-7"
+            className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl transition-colors duration-300 sm:p-7"
           >
             <button
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close profile photograph popup"
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE2E8] bg-[#F4F6F8] text-[#626B75] transition-colors hover:border-[#647D91] hover:text-[#252A30] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#647D91]"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="mx-auto mt-2 overflow-hidden rounded-xl border border-[#DCE2E8] bg-[#F4F6F8]">
+            <div className="mx-auto mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]">
               <img
                 src={personalInfo.avatarImage}
                 alt="Portrait of Tummala Ram Sri Charan"
@@ -80,11 +81,11 @@ export default function ProfileModal({ isOpen, onClose, triggerRef }) {
             <div className="mt-5 text-center">
               <h2
                 id="profile-modal-name"
-                className="font-display text-lg font-bold text-[#252A30]"
+                className="font-display text-lg font-bold text-[var(--text-primary)]"
               >
                 {personalInfo.fullName}
               </h2>
-              <p className="mt-1 text-sm font-medium text-[#647D91]">
+              <p className="mt-1 text-sm font-medium text-[var(--accent)]">
                 {personalInfo.title}
               </p>
             </div>

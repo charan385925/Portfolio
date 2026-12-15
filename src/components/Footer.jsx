@@ -23,14 +23,17 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-[#DCE2E8] bg-white/85 py-12 backdrop-blur-sm">
+    <footer
+      style={{ backgroundColor: 'var(--surface-translucent)' }}
+      className="relative border-t border-[var(--border)] py-12 backdrop-blur-sm transition-colors duration-300"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>
-            <p className="font-display text-lg font-bold text-[#252A30]">
+            <p className="font-display text-lg font-bold text-[var(--text-primary)]">
               {personalInfo.fullName}
             </p>
-            <p className="mt-1.5 text-sm text-[#626B75]">
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
               Building solutions through data, code, and thoughtful analysis.
             </p>
           </div>
@@ -44,7 +47,7 @@ export default function Footer() {
                   e.preventDefault();
                   scrollToSection(link.id);
                 }}
-                className="editorial-link text-sm text-[#626B75] transition-colors hover:text-[#252A30]"
+                className="editorial-link text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {link.label}
               </a>
@@ -57,7 +60,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="text-[#626B75] transition-colors hover:text-[#252A30]"
+              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             >
               <FaGithub className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -66,14 +69,14 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="text-[#626B75] transition-colors hover:text-[#647D91]"
+              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
             >
               <FaLinkedin className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href={defaultMailtoHref}
               aria-label="Email"
-              className="text-[#626B75] transition-colors hover:text-[#252A30]"
+              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -82,7 +85,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
-              className="text-[#626B75] transition-colors hover:text-[#647D91]"
+              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
             >
               <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -91,7 +94,7 @@ export default function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="ml-2 inline-flex items-center gap-1.5 border-l border-[#DCE2E8] pl-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#647D91] transition-colors hover:text-[#252A30]"
+              className="ml-2 inline-flex items-center gap-1.5 border-l border-[var(--border)] pl-4 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)] transition-colors hover:text-[var(--text-primary)]"
             >
               <span>Top</span>
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -99,7 +102,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[#DCE2E8] pt-6 text-xs text-[#626B75] sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row">
           <p>Designed &amp; Developed by {personalInfo.fullName}</p>
           <p>&copy; {currentYear} {personalInfo.fullName}. All rights reserved.</p>
         </div>
