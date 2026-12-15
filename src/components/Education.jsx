@@ -6,12 +6,13 @@ import { GraduationCap, ChevronDown } from 'lucide-react';
 import { educationData } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Education3DView } from './three/SectionScenes3D';
+import BentoTile from './BentoTile';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Education() {
   const osReducedMotion = useReducedMotion();
-  const { isProfessional, isStatic, isReduced } = useTheme();
+  const { isProfessional, isStatic, isReduced, isDark } = useTheme();
   const lineRef = useRef(null);
   const sectionRef = useRef(null);
   const [expanded, setExpanded] = useState(true);
@@ -59,125 +60,233 @@ export default function Education() {
           </h2>
         </motion.div>
 
-        {educationData.map((edu) => (
-          <div key={edu.id} className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <motion.div
-              initial={osReducedMotion || isStatic ? false : { opacity: 0, x: -14 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col justify-between lg:col-span-4"
-            >
-              <div>
-                <p className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  {edu.yearsLabel}
-                </p>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  {edu.duration} · {edu.status}
-                </p>
+        {educationData.map((edu) =>
+          isDark ? (
+            /* Design 2: Asymmetric Bento Academic Grid in Dark Mode */
+            <div key={edu.id} className="grid gap-6 lg:grid-cols-12">
+              <div className="flex flex-col gap-5 lg:col-span-5">
+                <div className="grid grid-cols-2 gap-4">
+                  <BentoTile className="p-5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                      Timeline
+                    </p>
+                    <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
+                      {edu.yearsLabel}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      {edu.status}
+                    </p>
+                  </BentoTile>
+                  <BentoTile className="p-5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-secondary)]">
+                      Current CGPA
+                    </p>
+                    <p className="mt-2 font-display text-3xl font-bold text-[var(--text-primary)]">
+                      {edu.cgpa}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      Scale of 10.0
+                    </p>
+                  </BentoTile>
+                </div>
+
+                <BentoTile className="p-5" data-cursor="3d">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                      3D Milestone Path
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      {edu.duration}
+                    </span>
+                  </div>
+                  <Education3DView />
+                </BentoTile>
               </div>
 
-              <div className="my-6" data-cursor="3d">
-                <Education3DView />
+              <div className="lg:col-span-7">
+                <BentoTile className="flex h-full flex-col justify-between p-6 sm:p-8">
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-secondary)]">
+                          {edu.institution}
+                        </p>
+                        <h3 className="type-subheading mt-1.5 font-display font-bold text-[var(--text-primary)]">
+                          {edu.degree}
+                        </h3>
+                      </div>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/80 text-[var(--accent)]">
+                        <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    </div>
+
+                    <p className="type-body mt-5 text-[var(--text-secondary)]">
+                      {edu.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-7 border-t border-[var(--border)] pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((p) => !p)}
+                      aria-expanded={expanded}
+                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Relevant Coursework</span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          expanded ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {expanded && (
+                        <motion.div
+                          initial={isStatic ? false : { opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={isStatic ? undefined : { opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {edu.coursework.map((course) => (
+                              <span
+                                key={course}
+                                className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/80 px-3 py-1 text-xs font-medium text-[var(--text-primary)]"
+                              >
+                                {course}
+                              </span>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </BentoTile>
               </div>
-
-              <div className="border-t border-[var(--border)] pt-5">
-                <p className="font-display text-3xl font-bold leading-none text-[var(--text-primary)] sm:text-4xl">
-                  {edu.cgpa}
-                </p>
-                <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                  Current CGPA
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="relative pl-8 sm:pl-12 lg:col-span-8">
-              <div
-                ref={lineRef}
-                style={{
-                  originY: 0,
-                  background:
-                    'linear-gradient(180deg, var(--accent) 0%, var(--border) 100%)',
-                }}
-                className="absolute bottom-2 left-2.5 top-2 w-[2px] origin-top sm:left-4"
-                aria-hidden="true"
-              />
-
-              <div
-                className={`absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--surface)] text-[var(--accent)] sm:h-8 sm:w-8 ${
-                  isProfessional
-                    ? ''
-                    : 'shadow-[0_6px_18px_-4px_rgba(120,148,181,0.5)]'
-                }`}
-                aria-hidden="true"
-              >
-                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-
+            </div>
+          ) : (
+            <div key={edu.id} className="grid gap-10 lg:grid-cols-12 lg:gap-14">
               <motion.div
-                initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={osReducedMotion || isStatic ? false : { opacity: 0, x: -14 }}
+                whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.5, delay: 0.08 }}
-                className="bento-adaptive p-1 dark:p-6"
+                transition={{ duration: 0.5 }}
+                className="flex flex-col justify-between lg:col-span-4"
               >
-                <h3 className="type-subheading font-display font-bold text-[var(--text-primary)]">
-                  {edu.degree}
-                </h3>
-                <p className="mt-1 text-base font-medium text-[var(--accent)]">
-                  {edu.institution}
-                </p>
+                <div>
+                  <p className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                    {edu.yearsLabel}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                    {edu.duration} · {edu.status}
+                  </p>
+                </div>
 
-                <p className="type-body mt-5 text-[var(--text-secondary)]">
-                  {edu.description}
-                </p>
+                <div className="my-6" data-cursor="3d">
+                  <Education3DView />
+                </div>
 
-                {/* Expandable Coursework Milestone Details (open by default so info never hidden) */}
-                <div className="mt-7 border-t border-[var(--border)] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setExpanded((p) => !p)}
-                    aria-expanded={expanded}
-                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
-                  >
-                    <span>Relevant Coursework</span>
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        expanded ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {expanded && (
-                      <motion.div
-                        initial={isStatic ? false : { opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={isStatic ? undefined : { opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--text-primary)]">
-                          {edu.coursework.map((course, idx) => (
-                            <span key={course} className="inline-flex items-center gap-4">
-                              <span>{course}</span>
-                              {idx < edu.coursework.length - 1 && (
-                                <span className="text-[var(--border)]" aria-hidden="true">
-                                  ·
-                                </span>
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                <div className="border-t border-[var(--border)] pt-5">
+                  <p className="font-display text-3xl font-bold leading-none text-[var(--text-primary)] sm:text-4xl">
+                    {edu.cgpa}
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                    Current CGPA
+                  </p>
                 </div>
               </motion.div>
+
+              <div className="relative pl-8 sm:pl-12 lg:col-span-8">
+                <div
+                  ref={lineRef}
+                  style={{
+                    originY: 0,
+                    background:
+                      'linear-gradient(180deg, var(--accent) 0%, var(--border) 100%)',
+                  }}
+                  className="absolute bottom-2 left-2.5 top-2 w-[2px] origin-top sm:left-4"
+                  aria-hidden="true"
+                />
+
+                <div
+                  className={`absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--surface)] text-[var(--accent)] sm:h-8 sm:w-8 ${
+                    isProfessional
+                      ? ''
+                      : 'shadow-[0_6px_18px_-4px_rgba(84,125,165,0.4)]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </div>
+
+                <motion.div
+                  initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.5, delay: 0.08 }}
+                  className="p-1"
+                >
+                  <h3 className="type-subheading font-display font-bold text-[var(--text-primary)]">
+                    {edu.degree}
+                  </h3>
+                  <p className="mt-1 text-base font-medium text-[var(--accent)]">
+                    {edu.institution}
+                  </p>
+
+                  <p className="type-body mt-5 text-[var(--text-secondary)]">
+                    {edu.description}
+                  </p>
+
+                  {/* Expandable Coursework Milestone Details (open by default so info never hidden) */}
+                  <div className="mt-7 border-t border-[var(--border)] pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((p) => !p)}
+                      aria-expanded={expanded}
+                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Relevant Coursework</span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          expanded ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {expanded && (
+                        <motion.div
+                          initial={isStatic ? false : { opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={isStatic ? undefined : { opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--text-primary)]">
+                            {edu.coursework.map((course, idx) => (
+                              <span key={course} className="inline-flex items-center gap-4">
+                                <span>{course}</span>
+                                {idx < edu.coursework.length - 1 && (
+                                  <span className="text-[var(--border)]" aria-hidden="true">
+                                    ·
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        )}
       </div>
     </section>
   );

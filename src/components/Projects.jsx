@@ -12,6 +12,7 @@ import {
 import { FaGithub } from 'react-icons/fa';
 import { personalInfo, projects } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
+import BentoTile from './BentoTile';
 
 const PROJECT_FILTERS = ['All', 'Data & Databases', 'Frontend Web'];
 
@@ -87,7 +88,7 @@ function ProjectMonitorFrame({ project, onOpen }) {
 
 export default function Projects() {
   const osReducedMotion = useReducedMotion();
-  const { isStatic } = useTheme();
+  const { isStatic, isDark } = useTheme();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -165,7 +166,131 @@ export default function Projects() {
           </div>
         </motion.div>
 
-        {/* Alternating Editorial 3D Exhibition Showcases */}
+        {/* Theme-Distinct Project Showcases */}
+        {isDark ? (
+          /* Design 2: Asymmetric Bento Exhibition Gallery in Dark Mode */
+          <div className="space-y-12">
+            {visibleProjects.map((project, index) => {
+              const isReversed = index % 2 === 1;
+              return (
+                <motion.article
+                  key={project.id}
+                  initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.5 }}
+                  className="grid gap-6 lg:grid-cols-12"
+                >
+                  {/* Preview Bento Stage (wider 7-col or 8-col on featured #1) */}
+                  <div
+                    className={`${
+                      index === 0 ? 'lg:col-span-7' : 'lg:col-span-7'
+                    } ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}
+                  >
+                    <BentoTile tilt className="p-5 sm:p-6">
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+                          PROJECT {project.number} · {project.filterGroup}
+                        </span>
+                        <span className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/80 px-2.5 py-0.5 font-mono text-[10px] text-[var(--accent-secondary)]">
+                          Interactive Stage
+                        </span>
+                      </div>
+
+                      <ProjectMonitorFrame
+                        project={project}
+                        onOpen={setSelectedProject}
+                      />
+
+                      <p className="mt-3.5 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                        <Info className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                        <span>{project.previewLabel}</span>
+                      </p>
+                    </BentoTile>
+                  </div>
+
+                  {/* Asymmetric Right/Left Details Bento Column (2 stacked micro-tiles) */}
+                  <div
+                    className={`flex flex-col gap-5 lg:col-span-5 ${
+                      isReversed ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                  >
+                    <BentoTile className="flex-1 p-6 sm:p-7">
+                      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-secondary)]">
+                        {project.category}
+                      </span>
+                      <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                        {project.title}
+                      </h3>
+                      <p className="type-body mt-3 text-[var(--text-secondary)]">
+                        {project.description}
+                      </p>
+
+                      <ul className="mt-5 space-y-2.5 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {project.features.slice(0, 3).map((feature, fIdx) => (
+                          <li key={fIdx} className="flex items-start gap-2.5">
+                            <Check
+                              className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]"
+                              aria-hidden="true"
+                            />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </BentoTile>
+
+                    <BentoTile className="p-5 sm:p-6">
+                      <div className="flex flex-wrap gap-2">
+                        {project.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/80 px-3 py-1 font-mono text-[11px] font-medium text-[var(--accent-secondary)]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProject(project)}
+                          className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                          <span>View Case Study</span>
+                        </button>
+
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/70 px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          <FaGithub className="h-4 w-4" aria-hidden="true" />
+                          <span>Source</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="editorial-link gap-1.5 text-sm font-semibold text-[var(--accent-secondary)] hover:text-[var(--text-primary)]"
+                          >
+                            <span>Live</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </BentoTile>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        ) : (
         <div className="space-y-20 sm:space-y-28">
           {visibleProjects.map((project, index) => {
             const isReversed = index % 2 === 1;
@@ -195,7 +320,7 @@ export default function Projects() {
                   </div>
 
                   <div
-                    className={`bento-adaptive p-0 dark:p-7 lg:col-span-5 ${
+                    className={`lg:col-span-5 ${
                       isReversed ? 'lg:order-1' : 'lg:order-2'
                     }`}
                   >
@@ -290,6 +415,7 @@ export default function Projects() {
             );
           })}
         </div>
+        )}
 
         {/* Explore More on GitHub */}
         <div className="mt-16 flex justify-center border-t border-[var(--border)] pt-10">

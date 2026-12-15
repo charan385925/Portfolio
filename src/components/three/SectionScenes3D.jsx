@@ -40,6 +40,7 @@ function HomeSceneContent() {
   const linesMatRef = useRef();
   const ambientRef = useRef();
   const dirLightRef = useRef();
+  const rimLightRef = useRef();
 
   const smoothPointer = useRef({ x: 0, y: 0 });
   const barHeights = useMemo(() => [0.55, 0.98, 0.72, 1.32, 0.88], []);
@@ -106,13 +107,36 @@ function HomeSceneContent() {
     }
     if (octaMatRef.current) {
       octaMatRef.current.color.lerp(_metal, lerpF);
+      octaMatRef.current.emissive.lerp(isDark ? _wire : _black, lerpF);
+      octaMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        octaMatRef.current.emissiveIntensity,
+        isDark ? 0.32 : 0.04,
+        lerpF
+      );
+      octaMatRef.current.metalness = THREE.MathUtils.lerp(
+        octaMatRef.current.metalness,
+        isDark ? 0.85 : 0.45,
+        lerpF
+      );
+      octaMatRef.current.roughness = THREE.MathUtils.lerp(
+        octaMatRef.current.roughness,
+        isDark ? 0.16 : 0.24,
+        lerpF
+      );
       octaMatRef.current.opacity = THREE.MathUtils.lerp(
         octaMatRef.current.opacity,
-        isProfessional ? 0.45 : 0.72,
+        isProfessional ? 0.45 : isDark ? 0.82 : 0.68,
         lerpF
       );
     }
-    if (ringMatRef.current) ringMatRef.current.color.lerp(_wire, lerpF);
+    if (ringMatRef.current) {
+      ringMatRef.current.color.lerp(_wire, lerpF);
+      ringMatRef.current.opacity = THREE.MathUtils.lerp(
+        ringMatRef.current.opacity,
+        isProfessional ? 0.14 : isDark ? 0.34 : 0.2,
+        lerpF
+      );
+    }
     if (barMatEvenRef.current) barMatEvenRef.current.color.lerp(_wire, lerpF);
     if (barMatOddRef.current) barMatOddRef.current.color.lerp(_metal, lerpF);
     if (pointsMatRef.current) pointsMatRef.current.color.lerp(_node, lerpF);
@@ -120,11 +144,19 @@ function HomeSceneContent() {
     if (ambientRef.current) {
       ambientRef.current.intensity = THREE.MathUtils.lerp(
         ambientRef.current.intensity,
-        isDark ? 0.65 : 0.95,
+        isDark ? 0.72 : 0.98,
         lerpF
       );
     }
     if (dirLightRef.current) dirLightRef.current.color.lerp(_light, lerpF);
+    if (rimLightRef.current) {
+      rimLightRef.current.color.lerp(_wire, lerpF);
+      rimLightRef.current.intensity = THREE.MathUtils.lerp(
+        rimLightRef.current.intensity,
+        isDark ? 2.4 : 0.65,
+        lerpF
+      );
+    }
 
     if (wireSphereRef.current && speedMult > 0) {
       wireSphereRef.current.rotation.y += dt * 0.15 * speedMult;
@@ -161,6 +193,7 @@ function HomeSceneContent() {
       <PerspectiveCamera makeDefault position={[0, 0, 6.4]} fov={45} />
       <ambientLight ref={ambientRef} intensity={0.9} />
       <directionalLight ref={dirLightRef} position={[5, 6, 4]} intensity={1.15} />
+      <pointLight ref={rimLightRef} position={[-4, 2, -1]} intensity={0.9} />
 
       <group>
         {/* Wireframe sphere strictly in upper-left margin */}

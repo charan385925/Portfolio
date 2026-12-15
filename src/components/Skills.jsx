@@ -4,6 +4,7 @@ import { RotateCcw, Network } from 'lucide-react';
 import { marqueeTechs, skillCategories, skillConnections } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import TechIcon from './TechIcon';
+import BentoTile from './BentoTile';
 
 const SkillsUniverse3D = lazy(() => import('./three/SkillsUniverse3D'));
 
@@ -69,56 +70,56 @@ export default function Skills() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.4, delay: idx * 0.04 }}
-          className={`dark-bento-card flex flex-col justify-between p-6 ${
-            bentoSpans[idx % bentoSpans.length]
-          }`}
+          className={bentoSpans[idx % bentoSpans.length]}
         >
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
-                {group.category}
-              </h3>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
-                0{idx + 1}
-              </span>
+          <BentoTile className="flex flex-col justify-between p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                  {group.category}
+                </h3>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
+                  0{idx + 1}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                {group.description}
+              </p>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-              {group.description}
-            </p>
-          </div>
 
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            {group.skills.map((skill) => {
-              const isSelected = selectedSkill?.name === skill.name;
-              const isConnected = connectedSet.has(skill.name);
-              return (
-                <button
-                  key={skill.name}
-                  type="button"
-                  onClick={() =>
-                    setSelectedSkill({
-                      ...skill,
-                      category: group.category,
-                      categoryDescription: group.description,
-                    })
-                  }
-                  className={`group flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm ${
-                    isSelected
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[0_0_20px_rgba(102,153,255,0.3)]'
-                      : isConnected
-                      ? 'border-[var(--accent)] bg-[var(--bg-primary)] text-[var(--accent)]'
-                      : 'border-[var(--border)] bg-[var(--bg-primary)]/70 text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
-                  }`}
-                >
-                  <TechIcon
-                    iconKey={skill.iconKey}
-                    className="h-4 w-4 transition-transform duration-200 group-hover:scale-110"
-                  />
-                  <span>{skill.name}</span>
-                </button>
-              );
-            })}
-          </div>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              {group.skills.map((skill) => {
+                const isSelected = selectedSkill?.name === skill.name;
+                const isConnected = connectedSet.has(skill.name);
+                return (
+                  <button
+                    key={skill.name}
+                    type="button"
+                    onClick={() =>
+                      setSelectedSkill({
+                        ...skill,
+                        category: group.category,
+                        categoryDescription: group.description,
+                      })
+                    }
+                    className={`group flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm ${
+                      isSelected
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[0_0_20px_rgba(129,140,248,0.3)]'
+                        : isConnected
+                        ? 'border-[var(--accent)] bg-[var(--bg-primary)] text-[var(--accent)]'
+                        : 'border-[var(--border)] bg-[var(--bg-primary)]/70 text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                    }`}
+                  >
+                    <TechIcon
+                      iconKey={skill.iconKey}
+                      className="h-4 w-4 transition-transform duration-200 group-hover:scale-110"
+                    />
+                    <span>{skill.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </BentoTile>
         </motion.div>
       ))}
     </div>
@@ -273,113 +274,201 @@ export default function Skills() {
         {/* Interactive 3D Technology Constellation */}
         {!osReducedMotion && !isStatic && (
           <div className="mb-14 grid items-stretch gap-6 lg:grid-cols-12">
-            <div
-              data-cursor="3d"
-              className={
-                isDark
-                  ? 'dark-bento-card p-3 lg:col-span-8'
-                  : 'border-y border-[var(--border)] p-2 lg:col-span-8'
-              }
-            >
-              <Suspense
-                fallback={
-                  <div className="flex h-[380px] items-center justify-center text-sm text-[var(--text-secondary)]">
-                    Loading 3D Technology Constellation...
-                  </div>
-                }
+            {isDark ? (
+              <BentoTile data-cursor="3d" className="p-3 lg:col-span-8">
+                <Suspense
+                  fallback={
+                    <div className="flex h-[380px] items-center justify-center text-sm text-[var(--text-secondary)]">
+                      Loading 3D Technology Constellation...
+                    </div>
+                  }
+                >
+                  <SkillsUniverse3D
+                    skills={allSkillsWithMeta}
+                    selectedSkill={selectedSkill}
+                    connectedSet={connectedSet}
+                    onSelectSkill={setSelectedSkill}
+                    fallback={null}
+                  />
+                </Suspense>
+                <p className="pb-2 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                  Drag to rotate · Click any node to highlight connected technologies
+                </p>
+              </BentoTile>
+            ) : (
+              <div
+                data-cursor="3d"
+                className="border-y border-[var(--border)] p-2 lg:col-span-8"
               >
-                <SkillsUniverse3D
-                  skills={allSkillsWithMeta}
-                  selectedSkill={selectedSkill}
-                  connectedSet={connectedSet}
-                  onSelectSkill={setSelectedSkill}
-                  fallback={null}
-                />
-              </Suspense>
-              <p className="pb-2 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                Drag to rotate · Click any node to highlight connected technologies
-              </p>
-            </div>
+                <Suspense
+                  fallback={
+                    <div className="flex h-[380px] items-center justify-center text-sm text-[var(--text-secondary)]">
+                      Loading 3D Technology Constellation...
+                    </div>
+                  }
+                >
+                  <SkillsUniverse3D
+                    skills={allSkillsWithMeta}
+                    selectedSkill={selectedSkill}
+                    connectedSet={connectedSet}
+                    onSelectSkill={setSelectedSkill}
+                    fallback={null}
+                  />
+                </Suspense>
+                <p className="pb-2 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                  Drag to rotate · Click any node to highlight connected technologies
+                </p>
+              </div>
+            )}
 
             {/* Connected Skill Inspector */}
-            <div
-              className={
-                isDark
-                  ? 'dark-bento-card p-6 lg:col-span-4'
-                  : 'border-l-2 border-[var(--accent)] p-5 lg:col-span-4 lg:p-6'
-              }
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                  <Network className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Technology Constellation</span>
-                </span>
-                {selectedSkill && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSkill(null)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    <span>Reset</span>
-                  </button>
-                )}
-              </div>
-
-              {selectedSkill ? (
-                <div className="mt-4">
-                  <div className="flex items-center gap-3.5">
-                    <TechIcon iconKey={selectedSkill.iconKey} className="h-9 w-9" />
-                    <div>
-                      <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
-                        {selectedSkill.name}
-                      </h3>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        {selectedSkill.category}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {activeConnectionInfo.note}
-                  </p>
-
-                  <p className="mt-3 font-mono text-xs text-[var(--text-primary)]">
-                    <span className="text-[var(--accent)]">Associated Work:</span>{' '}
-                    {activeConnectionInfo.project}
-                  </p>
-
-                  {activeConnectionInfo.related.length > 0 && (
-                    <div className="mt-4 border-t border-[var(--border)] pt-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Connected Technologies
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {activeConnectionInfo.related.map((relName) => (
-                          <button
-                            key={relName}
-                            type="button"
-                            onClick={() => handleSelectByName(relName)}
-                            className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                          >
-                            {relName}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+            {isDark ? (
+              <BentoTile className="p-6 lg:col-span-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                    <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Technology Constellation</span>
+                  </span>
+                  {selectedSkill && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSkill(null)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
                   )}
                 </div>
-              ) : (
-                <div className="mt-5 space-y-3">
-                  <p className="font-display text-lg font-bold text-[var(--text-primary)]">
-                    Select any technology node
-                  </p>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    Click a node in the 3D orbit (or any skill below) to highlight its connected tools, database relationships, and portfolio context.
-                  </p>
+
+                {selectedSkill ? (
+                  <div className="mt-4">
+                    <div className="flex items-center gap-3.5">
+                      <TechIcon iconKey={selectedSkill.iconKey} className="h-9 w-9" />
+                      <div>
+                        <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+                          {selectedSkill.name}
+                        </h3>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          {selectedSkill.category}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {activeConnectionInfo.note}
+                    </p>
+
+                    <p className="mt-3 font-mono text-xs text-[var(--text-primary)]">
+                      <span className="text-[var(--accent)]">Associated Work:</span>{' '}
+                      {activeConnectionInfo.project}
+                    </p>
+
+                    {activeConnectionInfo.related.length > 0 && (
+                      <div className="mt-4 border-t border-[var(--border)] pt-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Connected Technologies
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {activeConnectionInfo.related.map((relName) => (
+                            <button
+                              key={relName}
+                              type="button"
+                              onClick={() => handleSelectByName(relName)}
+                              className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                            >
+                              {relName}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-5 space-y-3">
+                    <p className="font-display text-lg font-bold text-[var(--text-primary)]">
+                      Select any technology node
+                    </p>
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                      Click a node in the 3D orbit (or any skill below) to highlight its connected tools, database relationships, and portfolio context.
+                    </p>
+                  </div>
+                )}
+              </BentoTile>
+            ) : (
+              <div className="border-l-2 border-[var(--accent)] p-5 lg:col-span-4 lg:p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                    <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Technology Constellation</span>
+                  </span>
+                  {selectedSkill && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSkill(null)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
+                  )}
                 </div>
-              )}
-            </div>
+
+                {selectedSkill ? (
+                  <div className="mt-4">
+                    <div className="flex items-center gap-3.5">
+                      <TechIcon iconKey={selectedSkill.iconKey} className="h-9 w-9" />
+                      <div>
+                        <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+                          {selectedSkill.name}
+                        </h3>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          {selectedSkill.category}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {activeConnectionInfo.note}
+                    </p>
+
+                    <p className="mt-3 font-mono text-xs text-[var(--text-primary)]">
+                      <span className="text-[var(--accent)]">Associated Work:</span>{' '}
+                      {activeConnectionInfo.project}
+                    </p>
+
+                    {activeConnectionInfo.related.length > 0 && (
+                      <div className="mt-4 border-t border-[var(--border)] pt-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Connected Technologies
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {activeConnectionInfo.related.map((relName) => (
+                            <button
+                              key={relName}
+                              type="button"
+                              onClick={() => handleSelectByName(relName)}
+                              className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                            >
+                              {relName}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-5 space-y-3">
+                    <p className="font-display text-lg font-bold text-[var(--text-primary)]">
+                      Select any technology node
+                    </p>
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                      Click a node in the 3D orbit (or any skill below) to highlight its connected tools, database relationships, and portfolio context.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 

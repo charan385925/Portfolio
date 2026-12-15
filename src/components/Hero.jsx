@@ -85,7 +85,7 @@ export default function Hero() {
           <div
             style={{
               background:
-                'radial-gradient(circle at 76% 48%, rgba(102, 153, 255, 0.22) 0%, rgba(18, 28, 44, 0.1) 42%, transparent 70%)',
+                'radial-gradient(circle at 76% 48%, rgba(129, 140, 248, 0.22) 0%, rgba(96, 165, 250, 0.08) 44%, transparent 72%)',
             }}
             className="h-full w-full"
           />

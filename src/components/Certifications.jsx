@@ -10,10 +10,11 @@ import {
 } from 'lucide-react';
 import { certificationsData } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
+import BentoTile from './BentoTile';
 
 export default function Certifications() {
   const prefersReducedMotion = useReducedMotion();
-  const { isStatic, isReduced } = useTheme();
+  const { isStatic, isReduced, isDark } = useTheme();
   const noMotion = Boolean(prefersReducedMotion || isStatic || isReduced);
   const [previewCert, setPreviewCert] = useState(null);
 
@@ -58,7 +59,121 @@ export default function Certifications() {
           </p>
         </motion.div>
 
-        <div className="bento-adaptive divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {isDark ? (
+          /* Design 2: Asymmetric 8/4 Credential Bento Grid in Dark Mode */
+          <div className="grid gap-6 lg:grid-cols-12">
+            {certificationsData.map((cert, idx) => (
+              <motion.article
+                key={cert.id}
+                initial={noMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.05 }}
+                transition={{ duration: noMotion ? 0 : 0.5, delay: noMotion ? 0 : idx * 0.08 }}
+                className={cert.available ? 'lg:col-span-8' : 'lg:col-span-4'}
+              >
+                <BentoTile className="flex h-full flex-col justify-between p-6 sm:p-7">
+                  <div className={cert.available ? 'grid gap-6 md:grid-cols-12 md:items-center' : ''}>
+                    <div className={cert.available ? 'md:col-span-7' : ''}>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+                          {cert.issuer}
+                        </p>
+                        <span className="font-mono text-xs text-[var(--text-secondary)]">
+                          {cert.date}
+                        </span>
+                      </div>
+
+                      <h3 className="type-subheading mt-3 font-display font-bold text-[var(--text-primary)]">
+                        {cert.title}
+                      </h3>
+                      {cert.displaySubtitle && cert.displaySubtitle !== cert.title && (
+                        <p className="mt-1 text-xs font-medium text-[var(--accent-secondary)]">
+                          {cert.displaySubtitle}
+                        </p>
+                      )}
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {cert.description}
+                      </p>
+                      <p className="mt-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                        {cert.issuedDetail}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-4">
+                        {cert.available && cert.fileUrl ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewCert(cert)}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90"
+                            >
+                              <span>View Certificate</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+
+                            <a
+                              href={cert.fileUrl}
+                              download={cert.fileName}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/70 px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                            >
+                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Download</span>
+                            </a>
+
+                            {cert.verifyUrl && (
+                              <a
+                                href={cert.verifyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="editorial-link gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              >
+                                <span>Credly</span>
+                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-[var(--border)] px-3 py-1 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                            <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                            <span>Certificate PDF pending upload</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {cert.available && cert.fileUrl && (
+                      <div className="md:col-span-5">
+                        <button
+                          type="button"
+                          data-cursor="view"
+                          onClick={() => setPreviewCert(cert)}
+                          aria-label={`Preview ${cert.title} PDF`}
+                          className="group relative block w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-left transition-colors hover:border-[var(--accent)]"
+                        >
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--bg-primary)]">
+                            <iframe
+                              src={`${cert.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
+                              title={`${cert.title} thumbnail`}
+                              tabIndex={-1}
+                              className="pointer-events-none h-full w-full scale-105 border-0"
+                            />
+                          </div>
+                          <div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                            <span className="inline-flex items-center gap-1.5">
+                              <FileText className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                              PDF Preview
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </BentoTile>
+              </motion.article>
+            ))}
+          </div>
+        ) : (
+        <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {certificationsData.map((cert, idx) => (
             <motion.article
               key={cert.id}
@@ -174,6 +289,7 @@ export default function Certifications() {
             </motion.article>
           ))}
         </div>
+        )}
       </div>
 
       {/* Embedded PDF Preview Modal */}

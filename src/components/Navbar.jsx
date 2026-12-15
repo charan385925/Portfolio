@@ -3,8 +3,6 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
   Menu,
   X,
-  Download,
-  Clock,
   Sun,
   Moon,
   Briefcase,
@@ -15,9 +13,9 @@ import { MOTION_MODES, useTheme } from '../context/ThemeContext';
 import ProfileModal from './ProfileModal';
 
 const THEME_OPTIONS = [
-  { id: 'light', label: 'Light Mode (Arctic Silver)', Icon: Sun },
-  { id: 'dark', label: 'Dark Mode (Midnight Glass)', Icon: Moon },
-  { id: 'professional', label: 'Professional Mode (Executive Ivory)', Icon: Briefcase },
+  { id: 'light', label: 'Light Mode — Editorial', Icon: Sun },
+  { id: 'dark', label: 'Dark Mode — 3D Bento Grid', Icon: Moon },
+  { id: 'professional', label: 'Professional Mode — Executive Ivory', Icon: Briefcase },
 ];
 
 const MOTION_ORDER = ['full', 'reduced', 'static'];
@@ -28,7 +26,6 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [resumeNotice, setResumeNotice] = useState(false);
   const avatarButtonRef = useRef(null);
 
   const { scrollYProgress } = useScroll();
@@ -70,19 +67,6 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const handleResumeClick = () => {
-    setMobileMenuOpen(false);
-    if (personalInfo.resumeAvailable) {
-      const link = document.createElement('a');
-      link.href = personalInfo.resumePath;
-      link.download = 'Charan_Resume.pdf';
-      link.click();
-    } else {
-      setResumeNotice(true);
-      setTimeout(() => setResumeNotice(false), 4500);
-    }
-  };
-
   const cycleMotionMode = () => {
     const idx = MOTION_ORDER.indexOf(motionMode);
     const next = MOTION_ORDER[(idx + 1) % MOTION_ORDER.length];
@@ -92,21 +76,33 @@ export default function Navbar() {
   return (
     <>
       <header
-        style={{ backgroundColor: 'var(--nav-bg)' }}
-        className={`fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] backdrop-blur-md transition-all duration-300 ${
-          isScrolled ? 'shadow-[0_4px_20px_-12px_rgba(0,0,0,0.16)]' : ''
+        style={{ backgroundColor: isDark ? 'transparent' : 'var(--nav-bg)' }}
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          isDark
+            ? 'px-3 pt-2.5 sm:px-6'
+            : `border-b border-[var(--border)] backdrop-blur-md ${
+                isScrolled ? 'shadow-[0_4px_20px_-12px_rgba(0,0,0,0.16)]' : ''
+              }`
         }`}
       >
-        {/* Scroll Progress Indicator */}
-        <motion.div
-          style={{ scaleX, backgroundColor: 'var(--accent)' }}
-          className="h-[2px] w-full origin-left"
-        />
-
-        <nav
-          aria-label="Primary navigation"
-          className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8"
+        <div
+          style={isDark ? { backgroundColor: 'var(--nav-bg)' } : undefined}
+          className={
+            isDark
+              ? 'mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#818CF8]/30 shadow-[0_14px_40px_-18px_rgba(129,140,248,0.32)] backdrop-blur-xl'
+              : ''
+          }
         >
+          {/* Scroll Progress Indicator */}
+          <motion.div
+            style={{ scaleX, backgroundColor: 'var(--accent)' }}
+            className="h-[2px] w-full origin-left"
+          />
+
+          <nav
+            aria-label="Primary navigation"
+            className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8"
+          >
           {/* Left: Stationary Circular Avatar + Logo Name */}
           <div className="flex items-center gap-3">
             <button
@@ -222,16 +218,6 @@ export default function Navbar() {
 
             <button
               type="button"
-              onClick={handleResumeClick}
-              aria-disabled={!personalInfo.resumeAvailable}
-              className="editorial-link hidden items-center gap-1.5 py-1 text-[13.5px] font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
-            >
-              <Download className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <span>Resume</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setMobileMenuOpen((p) => !p)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -241,24 +227,6 @@ export default function Navbar() {
             </button>
           </div>
         </nav>
-
-        {/* Pending Resume Notice Banner */}
-        <AnimatePresence>
-          {resumeNotice && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              role="status"
-              className="border-t border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-2 text-center text-xs text-[var(--text-primary)]"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                Resume PDF is pending upload — feel free to reach out via the Contact section.
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Mobile / Tablet Drawer */}
         <AnimatePresence>
@@ -311,22 +279,12 @@ export default function Navbar() {
                     <Activity className="h-3.5 w-3.5 text-[var(--accent)]" />
                     <span>Motion: {MOTION_MODES[motionMode].label}</span>
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={handleResumeClick}
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]"
-                  >
-                    <Download className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                    <span>
-                      Resume{!personalInfo.resumeAvailable ? ' (Pending)' : ''}
-                    </span>
-                  </button>
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </header>
 
       <ProfileModal

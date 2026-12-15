@@ -13,10 +13,11 @@ import {
 import { personalInfo } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Contact3DView } from './three/SectionScenes3D';
+import BentoTile from './BentoTile';
 
 export default function Contact() {
   const osReducedMotion = useReducedMotion();
-  const { isStatic } = useTheme();
+  const { isStatic, isDark } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -148,8 +149,8 @@ ${formData.message.trim()}`;
           </div>
         </motion.div>
 
-        <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-16">
-          {/* Left: Independent 3D Data Network Constellation + Clean Contact Details List */}
+        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left: 3D Data Network + Channel Links (Bento Grid in Dark Mode vs Open Editorial Divider List in Light/Pro) */}
           <motion.div
             initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -157,95 +158,183 @@ ${formData.message.trim()}`;
             transition={{ duration: 0.5 }}
             className="lg:col-span-5"
           >
-            <div className="mb-6" data-cursor="3d">
-              <Contact3DView />
-            </div>
+            {isDark ? (
+              <div className="flex flex-col gap-5">
+                <BentoTile className="p-4" data-cursor="3d">
+                  <div className="mb-2 flex items-center justify-between px-1">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                      3D Data Network
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--accent-secondary)]">
+                      Active Nodes
+                    </span>
+                  </div>
+                  <Contact3DView />
+                </BentoTile>
 
-            <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-              <div className="flex items-baseline justify-between py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  Name
-                </span>
-                <span className="text-right text-sm font-medium text-[var(--text-primary)]">
-                  {personalInfo.fullName}
-                </span>
-              </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <BentoTile className="p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      Phone
+                    </p>
+                    <a
+                      href={personalInfo.phoneHref}
+                      className="mt-1.5 inline-block text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      {personalInfo.phone}
+                    </a>
+                  </BentoTile>
 
-              <div className="flex items-baseline justify-between py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  Phone
-                </span>
-                <a
-                  href={personalInfo.phoneHref}
-                  className="editorial-link text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                >
-                  {personalInfo.phone}
-                </a>
-              </div>
+                  <BentoTile className="p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      WhatsApp
+                    </p>
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Start Chat</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </BentoTile>
 
-              <div className="flex items-baseline justify-between gap-4 py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  Location
-                </span>
-                <span className="text-right text-sm text-[var(--text-primary)]">
-                  {personalInfo.location}
-                </span>
-              </div>
+                  <BentoTile className="p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      LinkedIn
+                    </p>
+                    <a
+                      href={personalInfo.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      <span>charan-tummala</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </BentoTile>
 
-              <div className="flex items-baseline justify-between py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  WhatsApp
-                </span>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link group gap-1 text-sm font-medium text-[var(--accent)] hover:text-[var(--text-primary)]"
-                >
-                  <span>Start Chat</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
+                  <BentoTile className="p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      GitHub
+                    </p>
+                    <a
+                      href={personalInfo.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      <span>charan385925</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </BentoTile>
+                </div>
 
-              <div className="flex items-baseline justify-between py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  LinkedIn
-                </span>
-                <a
-                  href={personalInfo.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link group gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                >
-                  <span>charan-tummala</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                <BentoTile className="flex items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-secondary)]">
+                      {personalInfo.fullName}
+                    </p>
+                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                      {personalInfo.location}
+                    </p>
+                  </div>
+                </BentoTile>
               </div>
+            ) : (
+              <>
+                <div className="mb-6" data-cursor="3d">
+                  <Contact3DView />
+                </div>
 
-              <div className="flex items-baseline justify-between py-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  GitHub
-                </span>
-                <a
-                  href={personalInfo.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link group gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                >
-                  <span>charan385925</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+                <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+                  <div className="flex items-baseline justify-between py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      Name
+                    </span>
+                    <span className="text-right text-sm font-medium text-[var(--text-primary)]">
+                      {personalInfo.fullName}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      Phone
+                    </span>
+                    <a
+                      href={personalInfo.phoneHref}
+                      className="editorial-link text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      {personalInfo.phone}
+                    </a>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-4 py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      Location
+                    </span>
+                    <span className="text-right text-sm text-[var(--text-primary)]">
+                      {personalInfo.location}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      WhatsApp
+                    </span>
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link group gap-1 text-sm font-medium text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Start Chat</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  <div className="flex items-baseline justify-between py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      LinkedIn
+                    </span>
+                    <a
+                      href={personalInfo.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link group gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      <span>charan-tummala</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  <div className="flex items-baseline justify-between py-4">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                      GitHub
+                    </span>
+                    <a
+                      href={personalInfo.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link group gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                    >
+                      <span>charan385925</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </>
+            )}
           </motion.div>
 
-          {/* Right: Underline-Style Contact Form */}
+          {/* Right: Underline Form in Light/Pro vs Bento Composer Card in Dark Mode */}
           <motion.div
             initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="bento-adaptive p-0 dark:p-7 lg:col-span-7"
+            className={isDark ? 'dark-bento-card p-6 sm:p-8 lg:col-span-7' : 'lg:col-span-7'}
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-7">
               <div className="grid gap-7 sm:grid-cols-2">
