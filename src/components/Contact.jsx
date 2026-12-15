@@ -7,12 +7,16 @@ import {
   AlertCircle,
   Info,
   Send,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { personalInfo } from '../data/portfolio';
+import { useTheme } from '../context/ThemeContext';
 import { Contact3DView } from './three/SectionScenes3D';
 
 export default function Contact() {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
+  const { isStatic } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,6 +25,7 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState({});
   const [openedMailClient, setOpenedMailClient] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const defaultMailtoHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
     personalInfo.defaultEmailSubject
@@ -29,6 +34,16 @@ export default function Contact() {
   const whatsappHref = `https://wa.me/${personalInfo.whatsappNumber}?text=${encodeURIComponent(
     personalInfo.whatsappMessage
   )}`;
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 3000);
+    } catch {
+      // Clipboard API blocked
+    }
+  };
 
   const validate = () => {
     const nextErrors = {};
@@ -82,14 +97,14 @@ ${formData.message.trim()}`;
         <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.5 }}
           className="max-w-3xl"
         >
           <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            06 / CONTACT
+            07 / CONTACT
           </span>
           <h2 className="type-contact-heading mt-3 font-display font-bold tracking-tight text-[var(--text-primary)]">
             Let&apos;s Connect
@@ -98,7 +113,7 @@ ${formData.message.trim()}`;
             Have an opportunity, project idea, or collaboration in mind? I&apos;d love to hear from you.
           </p>
 
-          <div className="mt-7">
+          <div className="mt-7 flex flex-wrap items-center gap-4">
             <a
               href={defaultMailtoHref}
               className="group inline-flex flex-wrap items-center gap-3 font-display text-xl font-bold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-2xl"
@@ -111,19 +126,37 @@ ${formData.message.trim()}`;
                 aria-hidden="true"
               />
             </a>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label="Copy email address"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {copiedEmail ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <span>Copied to clipboard</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <span>Copy Email</span>
+                </>
+              )}
+            </button>
           </div>
         </motion.div>
 
         <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left: Independent 3D Data Network Constellation + Clean Contact Details List */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.5 }}
             className="lg:col-span-5"
           >
-            {/* Bounded 3D Data Network beside the form (never overlaps inputs/buttons!) */}
             <div className="mb-6" data-cursor="3d">
               <Contact3DView />
             </div>
@@ -208,11 +241,11 @@ ${formData.message.trim()}`;
 
           {/* Right: Underline-Style Contact Form */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="lg:col-span-7"
+            className="bento-adaptive p-0 dark:p-7 lg:col-span-7"
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-7">
               <div className="grid gap-7 sm:grid-cols-2">

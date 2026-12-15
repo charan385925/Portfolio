@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, X, Download, Clock, Sun, Moon, Briefcase } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Download,
+  Clock,
+  Sun,
+  Moon,
+  Briefcase,
+  Activity,
+} from 'lucide-react';
 import { navLinks, personalInfo } from '../data/portfolio';
-import { useTheme } from '../context/ThemeContext';
+import { MOTION_MODES, useTheme } from '../context/ThemeContext';
 import ProfileModal from './ProfileModal';
 
 const THEME_OPTIONS = [
@@ -11,8 +20,10 @@ const THEME_OPTIONS = [
   { id: 'professional', label: 'Professional Mode (Executive Ivory)', Icon: Briefcase },
 ];
 
+const MOTION_ORDER = ['full', 'reduced', 'static'];
+
 export default function Navbar() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, motionMode, setMotionMode, isStatic, isDark } = useTheme();
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -56,7 +67,7 @@ export default function Navbar() {
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth', block: 'start' });
   };
 
   const handleResumeClick = () => {
@@ -72,6 +83,12 @@ export default function Navbar() {
     }
   };
 
+  const cycleMotionMode = () => {
+    const idx = MOTION_ORDER.indexOf(motionMode);
+    const next = MOTION_ORDER[(idx + 1) % MOTION_ORDER.length];
+    setMotionMode(next);
+  };
+
   return (
     <>
       <header
@@ -80,7 +97,7 @@ export default function Navbar() {
           isScrolled ? 'shadow-[0_4px_20px_-12px_rgba(0,0,0,0.16)]' : ''
         }`}
       >
-        {/* Subtle Scroll Progress Indicator */}
+        {/* Scroll Progress Indicator */}
         <motion.div
           style={{ scaleX, backgroundColor: 'var(--accent)' }}
           className="h-[2px] w-full origin-left"
@@ -88,9 +105,9 @@ export default function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
+          className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8"
         >
-          {/* Left: Stationary Circular Avatar (clickable popup) + Logo Name */}
+          {/* Left: Stationary Circular Avatar + Logo Name */}
           <div className="flex items-center gap-3">
             <button
               ref={avatarButtonRef}
@@ -112,14 +129,14 @@ export default function Navbar() {
                 e.preventDefault();
                 scrollToSection('home');
               }}
-              className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-[15px]"
+              className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               {personalInfo.name}
             </a>
           </div>
 
           {/* Center: Clean Minimal Navigation Links */}
-          <ul className="hidden items-center gap-5 lg:flex xl:gap-6">
+          <ul className="hidden items-center gap-4 xl:flex xl:gap-5">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -130,7 +147,7 @@ export default function Navbar() {
                       e.preventDefault();
                       scrollToSection(link.id);
                     }}
-                    className={`relative py-1.5 text-[13.5px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                    className={`relative py-1.5 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       isActive
                         ? 'text-[var(--text-primary)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -151,8 +168,22 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Right: Unique 3-Mode Theme Switcher, Resume Link & Mobile Toggle */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          {/* Right: Motion Mode, 3-Mode Theme Switcher, Resume Download */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Motion Control Button */}
+            <button
+              type="button"
+              onClick={cycleMotionMode}
+              aria-label={`Animation setting: ${MOTION_MODES[motionMode].label}. Click to cycle.`}
+              title={`Animation: ${MOTION_MODES[motionMode].label}`}
+              className={`hidden items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)] lg:inline-flex ${
+                isDark ? 'bg-[var(--surface)]' : 'bg-[var(--bg-primary)]'
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span className="capitalize">{motionMode}</span>
+            </button>
+
             {/* Three-Mode Theme Switcher (Sun, Moon, Briefcase) */}
             <div
               role="group"
@@ -193,7 +224,7 @@ export default function Navbar() {
               type="button"
               onClick={handleResumeClick}
               aria-disabled={!personalInfo.resumeAvailable}
-              className="editorial-link hidden items-center gap-1.5 py-1 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
+              className="editorial-link hidden items-center gap-1.5 py-1 text-[13.5px] font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
             >
               <Download className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span>Resume</span>
@@ -204,7 +235,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen((p) => !p)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-10 w-10 items-center justify-center text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] xl:hidden"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -229,7 +260,7 @@ export default function Navbar() {
           )}
         </AnimatePresence>
 
-        {/* Mobile Drawer */}
+        {/* Mobile / Tablet Drawer */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
@@ -238,10 +269,10 @@ export default function Navbar() {
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
               style={{ backgroundColor: 'var(--nav-bg)' }}
-              className="overflow-hidden border-t border-[var(--border)] backdrop-blur-md lg:hidden"
+              className="overflow-hidden border-t border-[var(--border)] backdrop-blur-md xl:hidden"
             >
               <div className="mx-auto max-w-7xl px-6 py-5">
-                <ul className="flex flex-col gap-2.5">
+                <ul className="flex flex-col gap-2">
                   {navLinks.map((link) => {
                     const isActive = activeSection === link.id;
                     return (
@@ -270,15 +301,25 @@ export default function Navbar() {
                     );
                   })}
                 </ul>
-                <div className="mt-4 border-t border-[var(--border)] pt-4">
+
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-4">
+                  <button
+                    type="button"
+                    onClick={cycleMotionMode}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)]"
+                  >
+                    <Activity className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>Motion: {MOTION_MODES[motionMode].label}</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleResumeClick}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]"
                   >
                     <Download className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                     <span>
-                      Download Resume{!personalInfo.resumeAvailable ? ' (Pending)' : ''}
+                      Resume{!personalInfo.resumeAvailable ? ' (Pending)' : ''}
                     </span>
                   </button>
                 </div>

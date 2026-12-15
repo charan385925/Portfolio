@@ -9,14 +9,14 @@ export const THEME_CONFIGS = {
     bgSecondary: '#DFE7EF',
     surface: '#FFFFFF',
     textPrimary: '#202832',
-    textSecondary: '#536D88',
-    accent: '#7894B5',
-    accentSecondary: '#536D88',
+    textSecondary: '#4A6078',
+    accent: '#5B7A9D',
+    accentSecondary: '#7894B5',
     border: '#DCE3EB',
     threeBg: '#F5F7FA',
-    threeWire: '#7894B5',
+    threeWire: '#6B88A9',
     threeMetal: '#CBD5E1',
-    threeNode: '#536D88',
+    threeNode: '#4A6078',
     threeLight: '#FFFFFF',
     threeAccentLight: '#9DB6D1',
   },
@@ -28,7 +28,7 @@ export const THEME_CONFIGS = {
     bgSecondary: '#121C2C',
     surface: '#182334',
     textPrimary: '#E8EDF5',
-    textSecondary: '#A0AEC0',
+    textSecondary: '#B2C0D0',
     accent: '#6699FF',
     accentSecondary: '#4B7BE5',
     border: '#25364D',
@@ -47,7 +47,7 @@ export const THEME_CONFIGS = {
     bgSecondary: '#E8E2D6',
     surface: '#FFFFFF',
     textPrimary: '#292722',
-    textSecondary: '#65635F',
+    textSecondary: '#585550',
     accent: '#24354B',
     accentSecondary: '#B5A58A',
     border: '#DFD8C8',
@@ -60,18 +60,41 @@ export const THEME_CONFIGS = {
   },
 };
 
-const STORAGE_KEY = 'charan-portfolio-theme';
+export const MOTION_MODES = {
+  full: { id: 'full', label: 'Full Motion' },
+  reduced: { id: 'reduced', label: 'Reduced Motion' },
+  static: { id: 'static', label: 'Static Experience' },
+};
+
+const THEME_STORAGE_KEY = 'charan-portfolio-theme';
+const MOTION_STORAGE_KEY = 'charan-portfolio-motion';
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved && saved in THEME_CONFIGS) return saved;
     } catch {
       // Ignore storage errors
     }
     return 'light';
+  });
+
+  const [motionMode, setMotionMode] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(MOTION_STORAGE_KEY);
+      if (saved && saved in MOTION_MODES) return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return 'reduced';
+    }
+    return 'full';
   });
 
   useEffect(() => {
@@ -89,23 +112,37 @@ export function ThemeProvider({ children }) {
     }
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore storage errors
     }
   }, [theme]);
 
-  const value = useMemo(
-    () => ({
+  useEffect(() => {
+    document.documentElement.setAttribute('data-motion', motionMode);
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, motionMode);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [motionMode]);
+
+  const value = useMemo(() => {
+    const isStatic = motionMode === 'static';
+    const isReduced = motionMode === 'reduced' || isStatic;
+    return {
       theme,
       setTheme,
+      motionMode,
+      setMotionMode,
       themeConfig: THEME_CONFIGS[theme],
       isDark: theme === 'dark',
       isLight: theme === 'light',
       isProfessional: theme === 'professional',
-    }),
-    [theme]
-  );
+      isStatic,
+      isReduced,
+    };
+  }, [theme, motionMode]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

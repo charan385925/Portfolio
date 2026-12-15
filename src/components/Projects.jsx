@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -13,17 +13,20 @@ import { FaGithub } from 'react-icons/fa';
 import { personalInfo, projects } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
+const PROJECT_FILTERS = ['All', 'Data & Databases', 'Frontend Web'];
+
 function ProjectMonitorFrame({ project, onOpen }) {
-  const prefersReducedMotion = useReducedMotion();
-  const { isProfessional } = useTheme();
+  const osReducedMotion = useReducedMotion();
+  const { isProfessional, isStatic, isReduced } = useTheme();
+  const disableTilt = osReducedMotion || isProfessional || isStatic || isReduced;
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   const handleMouseMove = (e) => {
-    if (prefersReducedMotion || isProfessional || window.innerWidth < 1024) return;
+    if (disableTilt || window.innerWidth < 1024) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rotateX: -y * 8, rotateY: x * 8 });
+    setTilt({ rotateX: -y * 7, rotateY: x * 7 });
   };
 
   const handleMouseLeave = () => {
@@ -36,31 +39,28 @@ function ProjectMonitorFrame({ project, onOpen }) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         animate={
-          prefersReducedMotion || isProfessional
-            ? undefined
-            : { rotateX: tilt.rotateX, rotateY: tilt.rotateY }
+          disableTilt ? undefined : { rotateX: tilt.rotateX, rotateY: tilt.rotateY }
         }
         transition={{ type: 'spring', stiffness: 220, damping: 24 }}
         style={{ transformStyle: 'preserve-3d' }}
         className="relative"
       >
-        {/* 3D Monitor / Laptop Frame */}
+        {/* 3D Monitor Frame */}
         <button
           type="button"
           data-cursor="view"
           onClick={() => onOpen(project)}
-          aria-label={`Inspect ${project.title} details`}
-          className="group relative block w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-left shadow-[0_26px_60px_-24px_rgba(0,0,0,0.28)] transition-shadow hover:shadow-[0_32px_70px_-20px_rgba(0,0,0,0.34)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          aria-label={`Open ${project.title} case study`}
+          className="group relative block w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-left shadow-[0_24px_55px_-22px_rgba(0,0,0,0.26)] transition-shadow hover:shadow-[0_30px_65px_-20px_rgba(0,0,0,0.32)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          {/* Minimal Monitor Top Bar */}
           <div className="mb-2 flex items-center justify-between px-2">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[var(--border)]" />
               <span className="h-2 w-2 rounded-full bg-[var(--border)]" />
-              <span className="h-2 w-2 rounded-full bg-[var(--accent)]/60" />
+              <span className="h-2 w-2 rounded-full bg-[var(--accent)]/65" />
             </div>
             <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-secondary)]">
-              {project.number} · Preview
+              {project.number} · Case Study
             </span>
           </div>
 
@@ -74,7 +74,6 @@ function ProjectMonitorFrame({ project, onOpen }) {
           </div>
         </button>
 
-        {/* Subtle 3D Monitor Base Stand Accent */}
         {!isProfessional && (
           <div
             aria-hidden="true"
@@ -87,8 +86,15 @@ function ProjectMonitorFrame({ project, onOpen }) {
 }
 
 export default function Projects() {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
+  const { isStatic } = useTheme();
+  const [activeFilter, setActiveFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
+
+  const visibleProjects = useMemo(() => {
+    if (activeFilter === 'All') return projects;
+    return projects.filter((p) => p.filterGroup === activeFilter);
+  }, [activeFilter]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -111,42 +117,68 @@ export default function Projects() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="theme-divider mb-14" aria-hidden="true" />
 
-        {/* Section Heading */}
+        {/* Section Heading & Category Filter */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.5 }}
-          className="mb-16 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+          className="mb-14 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
         >
-          <div className="flex items-baseline gap-3">
-            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[var(--accent)]">
-              03 /
-            </span>
-            <h2 className="type-section-heading font-display font-bold tracking-tight text-[var(--text-primary)]">
-              Featured Projects
-            </h2>
+          <div>
+            <div className="flex items-baseline gap-3">
+              <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[var(--accent)]">
+                04 /
+              </span>
+              <h2 className="type-section-heading font-display font-bold tracking-tight text-[var(--text-primary)]">
+                Featured Projects
+              </h2>
+            </div>
+            <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
+              Turning knowledge into practical solutions through relational data modeling and responsive frontend architecture.
+            </p>
           </div>
-          <p className="max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
-            Turning knowledge into practical solutions through relational data modeling and responsive frontend architecture.
-          </p>
+
+          <div
+            role="group"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-2"
+          >
+            {PROJECT_FILTERS.map((f) => {
+              const active = activeFilter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setActiveFilter(f)}
+                  aria-pressed={active}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
 
-        {/* Alternating 3D Editorial Project Showcases */}
+        {/* Alternating Editorial 3D Exhibition Showcases */}
         <div className="space-y-20 sm:space-y-28">
-          {projects.map((project, index) => {
+          {visibleProjects.map((project, index) => {
             const isReversed = index % 2 === 1;
             return (
               <motion.article
                 key={project.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+                initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.55 }}
+                transition={{ duration: 0.5 }}
                 className="relative"
               >
                 <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-                  {/* 3D Monitor / Floating Dashboard Preview */}
                   <div
                     className={`lg:col-span-7 ${
                       isReversed ? 'lg:order-2' : 'lg:order-1'
@@ -162,9 +194,8 @@ export default function Projects() {
                     </p>
                   </div>
 
-                  {/* Layered Project Description */}
                   <div
-                    className={`lg:col-span-5 ${
+                    className={`bento-adaptive p-0 dark:p-7 lg:col-span-5 ${
                       isReversed ? 'lg:order-1' : 'lg:order-2'
                     }`}
                   >
@@ -220,7 +251,7 @@ export default function Projects() {
                         className="inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Eye className="h-4 w-4" aria-hidden="true" />
-                        <span>View Project Details</span>
+                        <span>View Case Study</span>
                       </button>
 
                       <a
@@ -252,7 +283,7 @@ export default function Projects() {
                   </div>
                 </div>
 
-                {index < projects.length - 1 && (
+                {index < visibleProjects.length - 1 && (
                   <div className="theme-divider mt-20 sm:mt-24" aria-hidden="true" />
                 )}
               </motion.article>
@@ -261,13 +292,7 @@ export default function Projects() {
         </div>
 
         {/* Explore More on GitHub */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45 }}
-          className="mt-16 flex justify-center border-t border-[var(--border)] pt-10"
-        >
+        <div className="mt-16 flex justify-center border-t border-[var(--border)] pt-10">
           <a
             href={personalInfo.github}
             target="_blank"
@@ -281,16 +306,16 @@ export default function Projects() {
               aria-hidden="true"
             />
           </a>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Project Details Modal */}
+      {/* Case Study Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={isStatic ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={isStatic ? undefined : { opacity: 0 }}
             onClick={() => setSelectedProject(null)}
             style={{ backgroundColor: 'var(--modal-backdrop)' }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md"
@@ -299,24 +324,24 @@ export default function Projects() {
             aria-labelledby="project-modal-title"
           >
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+              initial={isStatic ? false : { opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
-              transition={{ duration: 0.25 }}
+              exit={isStatic ? undefined : { opacity: 0, scale: 0.96, y: 14 }}
+              transition={{ duration: 0.24 }}
               onClick={(e) => e.stopPropagation()}
               className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl sm:p-8"
             >
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
+                aria-label="Close project case study"
                 className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-                {selectedProject.number} · {selectedProject.category}
+                Case Study {selectedProject.number} · {selectedProject.category}
               </span>
 
               <h3
@@ -338,11 +363,52 @@ export default function Projects() {
                 </div>
               </div>
 
-              <p className="mt-5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                {selectedProject.description}
-              </p>
+              {selectedProject.caseStudy && (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Overview
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {selectedProject.caseStudy.overview}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Problem Statement
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {selectedProject.caseStudy.problemStatement}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Dataset / Scope
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {selectedProject.caseStudy.datasetScope}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Implementation Approach
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {selectedProject.caseStudy.approach}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Verified Outcomes
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                      {selectedProject.caseStudy.outcomes}
+                    </p>
+                  </div>
+                </div>
+              )}
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[var(--border)] py-3 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
                 {selectedProject.technologies.map((tech, idx) => (
                   <span key={tech} className="inline-flex items-center gap-3">
                     <span>{tech}</span>
@@ -353,25 +419,8 @@ export default function Projects() {
                 ))}
               </div>
 
-              <div className="mt-6 border-t border-[var(--border)] pt-5">
-                <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                  Key Features &amp; Implementation
-                </h4>
-                <ul className="mt-3 space-y-2.5 text-sm text-[var(--text-secondary)]">
-                  {selectedProject.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                        aria-hidden="true"
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
               {selectedProject.schemaTables && (
-                <div className="mt-6 space-y-5 border-t border-[var(--border)] pt-5">
+                <div className="mt-6 space-y-5">
                   <div>
                     <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
                       <Layers className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />

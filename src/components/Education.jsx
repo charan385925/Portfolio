@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, ChevronDown } from 'lucide-react';
 import { educationData } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Education3DView } from './three/SectionScenes3D';
@@ -10,13 +10,14 @@ import { Education3DView } from './three/SectionScenes3D';
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Education() {
-  const prefersReducedMotion = useReducedMotion();
-  const { isProfessional } = useTheme();
+  const osReducedMotion = useReducedMotion();
+  const { isProfessional, isStatic, isReduced } = useTheme();
   const lineRef = useRef(null);
   const sectionRef = useRef(null);
+  const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
-    if (prefersReducedMotion || !lineRef.current || !sectionRef.current) return;
+    if (osReducedMotion || isStatic || !lineRef.current || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -29,14 +30,14 @@ export default function Education() {
             trigger: sectionRef.current,
             start: 'top 75%',
             end: 'bottom 70%',
-            scrub: isProfessional ? false : 0.6,
+            scrub: isProfessional || isReduced ? false : 0.6,
           },
         }
       );
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion, isProfessional]);
+  }, [osReducedMotion, isProfessional, isStatic, isReduced]);
 
   return (
     <section ref={sectionRef} id="education" className="relative isolate py-20 sm:py-28">
@@ -44,14 +45,14 @@ export default function Education() {
         <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.5 }}
           className="mb-12 flex items-baseline gap-3"
         >
           <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[var(--accent)]">
-            04 /
+            05 /
           </span>
           <h2 className="type-section-heading font-display font-bold tracking-tight text-[var(--text-primary)]">
             Education
@@ -60,9 +61,8 @@ export default function Education() {
 
         {educationData.map((edu) => (
           <div key={edu.id} className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Left: Years, CGPA & Independent 3D Academic Milestone Helix (beside info!) */}
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, x: -14 }}
+              initial={osReducedMotion || isStatic ? false : { opacity: 0, x: -14 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.5 }}
@@ -91,7 +91,6 @@ export default function Education() {
               </div>
             </motion.div>
 
-            {/* Right: Scroll-Driven Journey Timeline */}
             <div className="relative pl-8 sm:pl-12 lg:col-span-8">
               <div
                 ref={lineRef}
@@ -116,11 +115,11 @@ export default function Education() {
               </div>
 
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.5, delay: 0.08 }}
-                className="py-1"
+                className="bento-adaptive p-1 dark:p-6"
               >
                 <h3 className="type-subheading font-display font-bold text-[var(--text-primary)]">
                   {edu.degree}
@@ -133,22 +132,47 @@ export default function Education() {
                   {edu.description}
                 </p>
 
+                {/* Expandable Coursework Milestone Details (open by default so info never hidden) */}
                 <div className="mt-7 border-t border-[var(--border)] pt-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                    Relevant Coursework
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--text-primary)]">
-                    {edu.coursework.map((course, idx) => (
-                      <span key={course} className="inline-flex items-center gap-4">
-                        <span>{course}</span>
-                        {idx < edu.coursework.length - 1 && (
-                          <span className="text-[var(--border)]" aria-hidden="true">
-                            ·
-                          </span>
-                        )}
-                      </span>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((p) => !p)}
+                    aria-expanded={expanded}
+                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                  >
+                    <span>Relevant Coursework</span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        expanded ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {expanded && (
+                      <motion.div
+                        initial={isStatic ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={isStatic ? undefined : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--text-primary)]">
+                          {edu.coursework.map((course, idx) => (
+                            <span key={course} className="inline-flex items-center gap-4">
+                              <span>{course}</span>
+                              {idx < edu.coursework.length - 1 && (
+                                <span className="text-[var(--border)]" aria-hidden="true">
+                                  ·
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             </div>

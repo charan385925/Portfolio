@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Users, MessageSquare, Lightbulb, Clock, RefreshCw } from 'lucide-react';
 import { softSkillsData } from '../data/portfolio';
+import { useTheme } from '../context/ThemeContext';
 
 const SOFT_SKILL_ICONS = {
   Users,
@@ -12,6 +13,8 @@ const SOFT_SKILL_ICONS = {
 
 export default function SoftSkills() {
   const prefersReducedMotion = useReducedMotion();
+  const { isStatic, isReduced } = useTheme();
+  const noMotion = Boolean(prefersReducedMotion || isStatic || isReduced);
 
   return (
     <section id="soft-skills" className="relative py-16 sm:py-24">
@@ -19,10 +22,10 @@ export default function SoftSkills() {
         <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={noMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: noMotion ? 0 : 0.5 }}
           className="mb-10"
         >
           <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
@@ -39,10 +42,10 @@ export default function SoftSkills() {
             return (
               <motion.div
                 key={skill.title}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                initial={noMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                transition={{ duration: noMotion ? 0 : 0.45, delay: noMotion ? 0 : idx * 0.06 }}
                 className="group inline-flex items-center gap-3"
               >
                 <Icon

@@ -11,17 +11,19 @@ import WebGLErrorBoundary, {
 
 const _wireCol = new THREE.Color();
 const _metalCol = new THREE.Color();
+const _dimCol = new THREE.Color('#94A3B8');
 const _blackCol = new THREE.Color('#000000');
 const _projVec = new THREE.Vector3();
 
 function SkillsOrbitScene({
   skills,
   selectedName,
+  connectedSet,
   hoveredNameRef,
   pausedRef,
   themeRef,
   labelRefs,
-  prefersReducedMotion,
+  osReducedMotion,
   onSelectSkill,
   onHoverSkill,
 }) {
@@ -31,12 +33,11 @@ function SkillsOrbitScene({
   const coreMatRef = useRef();
   const wireMatRef = useRef();
   const ringMatRef = useRef();
+  const connLinesMatRef = useRef();
 
   const sharedSphereGeo = useMemo(() => new THREE.SphereGeometry(0.13, 14, 14), []);
 
-  useEffect(() => {
-    return () => sharedSphereGeo.dispose();
-  }, [sharedSphereGeo]);
+  useEffect(() => () => sharedSphereGeo.dispose(), [sharedSphereGeo]);
 
   const nodeDefs = useMemo(() => {
     return skills.map((skill, idx) => {
@@ -55,9 +56,32 @@ function SkillsOrbitScene({
     });
   }, [skills]);
 
+  // Build connection line segments between selected node & its related nodes
+  const connectionLinePositions = useMemo(() => {
+    if (!selectedName) return new Float32Array(0);
+    const sourceDef = nodeDefs.find((d) => d.skill.name === selectedName);
+    if (!sourceDef) return new Float32Array(0);
+
+    const segs = [];
+    nodeDefs.forEach((d) => {
+      if (d.skill.name !== selectedName && connectedSet.has(d.skill.name)) {
+        segs.push(
+          sourceDef.localPos.x,
+          sourceDef.localPos.y,
+          sourceDef.localPos.z,
+          d.localPos.x,
+          d.localPos.y,
+          d.localPos.z
+        );
+      }
+    });
+    return new Float32Array(segs);
+  }, [nodeDefs, selectedName, connectedSet]);
+
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const { themeConfig, isDark, isProfessional } = themeRef.current;
+    const tState = themeRef.current;
+    const { themeConfig, isDark, isProfessional, isStatic, isReduced } = tState;
     const colorLerp = Math.min(dt * 6, 1);
 
     _wireCol.set(themeConfig.threeWire);
@@ -66,19 +90,20 @@ function SkillsOrbitScene({
     if (coreMatRef.current) coreMatRef.current.color.lerp(_metalCol, colorLerp);
     if (wireMatRef.current) wireMatRef.current.color.lerp(_wireCol, colorLerp);
     if (ringMatRef.current) ringMatRef.current.color.lerp(_wireCol, colorLerp);
+    if (connLinesMatRef.current) connLinesMatRef.current.color.lerp(_wireCol, colorLerp);
 
-    const speedMult = prefersReducedMotion ? 0 : isProfessional ? 0.35 : 1;
+    const speedMult =
+      osReducedMotion || isStatic ? 0 : isReduced || isProfessional ? 0.35 : 1;
 
     if (coreGroupRef.current && speedMult > 0) {
-      coreGroupRef.current.rotation.y += dt * 0.22 * speedMult;
-      coreGroupRef.current.rotation.x += dt * 0.08 * speedMult;
+      coreGroupRef.current.rotation.y += dt * 0.2 * speedMult;
+      coreGroupRef.current.rotation.x += dt * 0.07 * speedMult;
     }
 
     if (orbitGroupRef.current && !pausedRef.current && speedMult > 0) {
-      orbitGroupRef.current.rotation.y += dt * 0.14 * speedMult;
+      orbitGroupRef.current.rotation.y += dt * 0.13 * speedMult;
     }
 
-    // Update projected 2D pill positions directly via DOM refs (zero React re-renders!)
     if (orbitGroupRef.current) {
       orbitGroupRef.current.updateMatrixWorld();
       const matrixWorld = orbitGroupRef.current.matrixWorld;
@@ -87,18 +112,24 @@ function SkillsOrbitScene({
         const el = labelRefs.current[idx];
         const mesh = orbitGroupRef.current.children[idx];
 
+        const isSelected = def.skill.name === selectedName;
+        const isConnected = connectedSet.has(def.skill.name);
+        const isHovered = def.skill.name === hoveredNameRef.current;
+        const hasSelection = Boolean(selectedName);
+
         if (mesh) {
-          const active =
-            def.skill.name === selectedName ||
-            def.skill.name === hoveredNameRef.current;
-          const targetScale = active ? 1.4 : 1;
-          mesh.scale.setScalar(
-            THREE.MathUtils.lerp(mesh.scale.x, targetScale, 0.14)
-          );
+          const targetScale = isSelected ? 1.55 : isConnected || isHovered ? 1.25 : 0.92;
+          mesh.scale.setScalar(THREE.MathUtils.lerp(mesh.scale.x, targetScale, 0.14));
           if (mesh.material) {
-            mesh.material.color.lerp(active ? _wireCol : _metalCol, colorLerp);
+            const col =
+              isSelected || isConnected || isHovered
+                ? _wireCol
+                : hasSelection
+                ? _dimCol
+                : _metalCol;
+            mesh.material.color.lerp(col, colorLerp);
             mesh.material.emissive.lerp(
-              active && isDark ? _wireCol : _blackCol,
+              (isSelected || isConnected) && isDark ? _wireCol : _blackCol,
               colorLerp
             );
           }
@@ -107,17 +138,20 @@ function SkillsOrbitScene({
         if (!el) return;
         _projVec.copy(def.localPos).applyMatrix4(matrixWorld).project(camera);
 
-        // Keep strictly inside bounds & behind navbar z-index
         const x = (_projVec.x * 0.5 + 0.5) * size.width;
         const y = (-_projVec.y * 0.5 + 0.5) * size.height - 18;
-        const clampedX = Math.max(48, Math.min(size.width - 48, x));
-        const clampedY = Math.max(20, Math.min(size.height - 20, y));
+        const clampedX = Math.max(52, Math.min(size.width - 52, x));
+        const clampedY = Math.max(22, Math.min(size.height - 22, y));
         const depthOrder = Math.max(1, Math.min(20, Math.round((1 - _projVec.z) * 10)));
-        const opacity = _projVec.z > 0.99 ? 0 : Math.max(0.45, Math.min(1, 1.15 - (_projVec.z - 0.5)));
+
+        const baseOpacity =
+          _projVec.z > 0.99 ? 0 : Math.max(0.45, Math.min(1, 1.15 - (_projVec.z - 0.5)));
+        const dimFactor =
+          hasSelection && !isSelected && !isConnected && !isHovered ? 0.35 : 1;
 
         el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        el.style.zIndex = String(depthOrder);
-        el.style.opacity = String(opacity.toFixed(2));
+        el.style.zIndex = String(isSelected ? 22 : depthOrder);
+        el.style.opacity = String((baseOpacity * dimFactor).toFixed(2));
       });
     }
   });
@@ -142,12 +176,7 @@ function SkillsOrbitScene({
         </mesh>
         <mesh>
           <icosahedronGeometry args={[1.06, 1]} />
-          <meshStandardMaterial
-            ref={wireMatRef}
-            wireframe
-            transparent
-            opacity={0.42}
-          />
+          <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.42} />
         </mesh>
       </group>
 
@@ -155,11 +184,16 @@ function SkillsOrbitScene({
       {[2.1, 2.65, 3.15].map((r, i) => (
         <mesh key={r} rotation={[Math.PI / 2 + (i - 1) * 0.16, 0, i * 0.22]}>
           <torusGeometry args={[r, 0.01, 10, 64]} />
-          <meshStandardMaterial ref={i === 0 ? ringMatRef : undefined} color="#7894B5" transparent opacity={0.2} />
+          <meshStandardMaterial
+            ref={i === 0 ? ringMatRef : undefined}
+            color="#7894B5"
+            transparent
+            opacity={0.2}
+          />
         </mesh>
       ))}
 
-      {/* 3D Orbiting Skill Nodes */}
+      {/* Orbiting Skill Nodes + Highlighted Constellation Edges */}
       <group ref={orbitGroupRef}>
         {nodeDefs.map(({ skill, localPos }) => (
           <mesh
@@ -179,6 +213,20 @@ function SkillsOrbitScene({
             <meshStandardMaterial metalness={0.5} roughness={0.25} />
           </mesh>
         ))}
+
+        {connectionLinePositions.length > 0 && (
+          <lineSegments key={selectedName}>
+            <bufferGeometry>
+              <bufferAttribute
+                attach="attributes-position"
+                count={connectionLinePositions.length / 3}
+                array={connectionLinePositions}
+                itemSize={3}
+              />
+            </bufferGeometry>
+            <lineBasicMaterial ref={connLinesMatRef} transparent opacity={0.75} />
+          </lineSegments>
+        )}
       </group>
 
       <OrbitControls
@@ -199,10 +247,11 @@ function SkillsOrbitScene({
 export default function SkillsUniverse3D({
   skills,
   selectedSkill,
+  connectedSet,
   onSelectSkill,
   fallback,
 }) {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
   const { isMobile } = useDeviceCapabilities();
   const themeState = useTheme();
   const [contextLost, setContextLost] = useState(false);
@@ -232,14 +281,14 @@ export default function SkillsUniverse3D({
         pausedRef.current = false;
         hoveredNameRef.current = null;
       }}
-      className="relative h-[370px] w-full overflow-hidden rounded-xl sm:h-[420px]"
-      aria-label="Interactive 3D skills orbit visualization"
+      className="relative h-[380px] w-full overflow-hidden rounded-xl sm:h-[430px]"
+      aria-label="Interactive 3D skills constellation"
     >
       <WebGLErrorBoundary fallback={fallback || null}>
         <Canvas
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
-          camera={{ position: [0, 1.4, isMobile ? 8.1 : 6.7], fov: 44 }}
-          frameloop={prefersReducedMotion ? 'demand' : 'always'}
+          camera={{ position: [0, 1.4, isMobile ? 8.2 : 6.8], fov: 44 }}
+          frameloop={osReducedMotion || themeState.isStatic ? 'demand' : 'always'}
           gl={{ alpha: true, antialias: !isMobile }}
           onCreated={({ gl }) => {
             const dom = gl.domElement;
@@ -260,22 +309,24 @@ export default function SkillsUniverse3D({
         >
           <SkillsOrbitScene
             skills={skills}
-            selectedName={selectedSkill?.name}
+            selectedName={selectedSkill?.name || null}
+            connectedSet={connectedSet}
             hoveredNameRef={hoveredNameRef}
             pausedRef={pausedRef}
             themeRef={themeRef}
             labelRefs={labelRefs}
-            prefersReducedMotion={prefersReducedMotion}
+            osReducedMotion={osReducedMotion}
             onSelectSkill={onSelectSkill}
             onHoverSkill={handleHoverSkill}
           />
         </Canvas>
       </WebGLErrorBoundary>
 
-      {/* Projected Skill Buttons Layer (Strictly capped z-index <= 20, zero portals) */}
+      {/* Projected Skill Buttons Layer */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {skills.map((skill, idx) => {
           const isSelected = selectedSkill?.name === skill.name;
+          const isConnected = connectedSet.has(skill.name);
           return (
             <button
               key={skill.name}
@@ -289,11 +340,16 @@ export default function SkillsUniverse3D({
               style={{
                 left: 0,
                 top: 0,
-                backgroundColor: isSelected ? 'var(--accent)' : 'var(--surface)',
+                backgroundColor: isSelected
+                  ? 'var(--accent)'
+                  : isConnected
+                  ? 'var(--bg-secondary)'
+                  : 'var(--surface)',
                 color: isSelected
                   ? 'var(--accent-contrast)'
                   : 'var(--text-primary)',
-                borderColor: isSelected ? 'var(--accent)' : 'var(--border)',
+                borderColor:
+                  isSelected || isConnected ? 'var(--accent)' : 'var(--border)',
               }}
               className="pointer-events-auto absolute whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >

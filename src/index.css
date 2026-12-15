@@ -3,24 +3,24 @@
 @tailwind utilities;
 
 /* =========================================================
-   Three-Mode Global Theme Variables
+   Three-Mode Global Theme Variables (WCAG AA Contrast)
    ========================================================= */
 :root,
 [data-theme="light"] {
   --bg-primary: #F5F7FA;
   --bg-secondary: #DFE7EF;
   --surface: #FFFFFF;
-  --surface-translucent: rgba(255, 255, 255, 0.85);
-  --nav-bg: rgba(255, 255, 255, 0.9);
+  --surface-translucent: rgba(255, 255, 255, 0.88);
+  --nav-bg: rgba(255, 255, 255, 0.92);
   --text-primary: #202832;
-  --text-secondary: #536D88;
-  --accent: #7894B5;
-  --accent-secondary: #536D88;
+  --text-secondary: #4A6078;
+  --accent: #5B7A9D;
+  --accent-secondary: #7894B5;
   --accent-contrast: #FFFFFF;
   --border: #DCE3EB;
-  --hero-gradient: linear-gradient(135deg, #F5F7FA 0%, #EBF0F6 52%, #DFE7EF 100%);
+  --hero-scrim: radial-gradient(circle at 30% 50%, rgba(245, 247, 250, 0.85) 0%, rgba(245, 247, 250, 0.35) 60%, transparent 100%);
   --modal-backdrop: rgba(32, 40, 50, 0.45);
-  --grid-dot: rgba(120, 148, 181, 0.22);
+  --grid-dot: rgba(91, 122, 157, 0.16);
   --portrait-filter: grayscale(100%) contrast(1.04);
 }
 
@@ -28,17 +28,17 @@
   --bg-primary: #080C14;
   --bg-secondary: #121C2C;
   --surface: #182334;
-  --surface-translucent: rgba(24, 35, 52, 0.78);
-  --nav-bg: rgba(8, 12, 20, 0.86);
+  --surface-translucent: rgba(24, 35, 52, 0.82);
+  --nav-bg: rgba(8, 12, 20, 0.88);
   --text-primary: #E8EDF5;
-  --text-secondary: #A0AEC0;
+  --text-secondary: #B2C0D0;
   --accent: #6699FF;
   --accent-secondary: #4B7BE5;
   --accent-contrast: #080C14;
   --border: #25364D;
-  --hero-gradient: linear-gradient(135deg, #080C14 0%, #0E1624 55%, #121C2C 100%);
-  --modal-backdrop: rgba(4, 7, 14, 0.76);
-  --grid-dot: rgba(102, 153, 255, 0.16);
+  --hero-scrim: radial-gradient(circle at 30% 50%, rgba(8, 12, 20, 0.86) 0%, rgba(8, 12, 20, 0.35) 62%, transparent 100%);
+  --modal-backdrop: rgba(4, 7, 14, 0.78);
+  --grid-dot: rgba(102, 153, 255, 0.12);
   --portrait-filter: grayscale(100%) contrast(1.08) brightness(0.96);
 }
 
@@ -46,17 +46,17 @@
   --bg-primary: #FAF8F3;
   --bg-secondary: #E8E2D6;
   --surface: #FFFFFF;
-  --surface-translucent: rgba(255, 255, 255, 0.92);
-  --nav-bg: rgba(255, 255, 255, 0.94);
+  --surface-translucent: rgba(255, 255, 255, 0.94);
+  --nav-bg: rgba(255, 255, 255, 0.95);
   --text-primary: #292722;
-  --text-secondary: #65635F;
+  --text-secondary: #585550;
   --accent: #24354B;
   --accent-secondary: #B5A58A;
   --accent-contrast: #FAF8F3;
   --border: #DFD8C8;
-  --hero-gradient: linear-gradient(135deg, #FAF8F3 0%, #F3EFE5 55%, #E8E2D6 100%);
+  --hero-scrim: radial-gradient(circle at 30% 50%, rgba(250, 248, 243, 0.88) 0%, rgba(250, 248, 243, 0.4) 60%, transparent 100%);
   --modal-backdrop: rgba(41, 39, 34, 0.45);
-  --grid-dot: rgba(181, 165, 138, 0.22);
+  --grid-dot: rgba(181, 165, 138, 0.16);
   --portrait-filter: grayscale(100%) contrast(1.05);
 }
 
@@ -72,7 +72,7 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: hidden;
-    transition: background-color 0.35s ease, color 0.35s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -92,7 +92,6 @@
 ::-webkit-scrollbar-thumb {
   background: var(--accent);
   border-radius: 9999px;
-  opacity: 0.7;
 }
 
 /* Custom Cursor Active Mode on Desktop Fine Pointers */
@@ -134,7 +133,7 @@
 }
 
 .type-body {
-  font-size: clamp(0.98rem, 1.05vw, 1.08rem);
+  font-size: clamp(1rem, 1.05vw, 1.08rem);
   line-height: 1.75;
 }
 
@@ -181,19 +180,60 @@
   transform-origin: left;
 }
 
-/* Subtle Dotted Grid Pattern */
-.bg-dotted-grid {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* Theme-Specific Background Grids — Clearly Distinct Visual Language per Theme */
+[data-theme="light"] .theme-grid-bg {
+  background-image:
+    radial-gradient(rgba(74, 96, 120, 0.34) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(91, 122, 157, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 122, 157, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px, 120px 120px, 120px 120px;
 }
 
-/* Marquee Pause Utility */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+[data-theme="dark"] .theme-grid-bg {
+  background-image:
+    radial-gradient(rgba(147, 197, 253, 0.34) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(102, 153, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(102, 153, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(102, 153, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(102, 153, 255, 0.07) 1px, transparent 1px);
+  background-size: 128px 128px, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
 }
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+
+[data-theme="professional"] .theme-grid-bg {
+  background-image:
+    linear-gradient(to bottom, rgba(181, 165, 138, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(181, 165, 138, 0.06) 1px, transparent 1px);
+  background-size: 100% 44px, 240px 100%;
+}
+
+/* Design 2: Asymmetric Bento Grid Cards for Dark Mode (Midnight Glass) */
+[data-theme="dark"] .bento-adaptive,
+[data-theme="dark"] .dark-bento-card {
+  background: linear-gradient(155deg, rgba(24, 35, 52, 0.88) 0%, rgba(12, 19, 32, 0.94) 100%);
+  border: 1px solid rgba(102, 153, 255, 0.22);
+  border-radius: 1.35rem;
+  box-shadow:
+    inset 0 1px 0 rgba(147, 197, 253, 0.14),
+    0 20px 50px -24px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+[data-theme="dark"] .dark-bento-card:hover {
+  border-color: rgba(102, 153, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(147, 197, 253, 0.22),
+    0 24px 60px -24px rgba(102, 153, 255, 0.22);
+}
+
+/* Static Experience & Reduced Motion Enforcement */
+[data-motion="static"] .animate-marquee,
+[data-motion="static"] .animate-pulse {
+  animation: none !important;
+}
+
+[data-motion="reduced"] .animate-marquee {
+  animation-duration: 60s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,4 +243,12 @@
   .animate-marquee {
     animation: none !important;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

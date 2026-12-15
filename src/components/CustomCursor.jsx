@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { useTheme } from '../context/ThemeContext';
 
 export default function CustomCursor() {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
+  const { isStatic } = useTheme();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -15,8 +17,10 @@ export default function CustomCursor() {
   const rafRef = useRef(null);
   const sparkleTimerRef = useRef(null);
 
+  const disableCursor = osReducedMotion || isStatic;
+
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (disableCursor) {
       setEnabled(false);
       document.body.classList.remove('custom-cursor-active');
       return;
@@ -40,14 +44,14 @@ export default function CustomCursor() {
       mq.removeEventListener('change', syncAvailability);
       document.body.classList.remove('custom-cursor-active');
     };
-  }, [prefersReducedMotion]);
+  }, [disableCursor]);
 
   useEffect(() => {
     if (!enabled) return;
 
     const animate = () => {
-      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.42;
-      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.42;
+      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.44;
+      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.44;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentPos.current.x}px, ${currentPos.current.y}px, 0)`;
@@ -120,7 +124,6 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[9999] -ml-[9px] -mt-[9px]"
     >
-      {/* Small 18x18 Star Icon (precise clicking, theme-colored, sparkles on click) */}
       <svg
         width="18"
         height="18"
@@ -134,7 +137,6 @@ export default function CustomCursor() {
             : 'scale-100'
         }`}
       >
-        {/* Crisp 4-point star */}
         <path
           d="M12 2.5L14.3 9.7L21.5 12L14.3 14.3L12 21.5L9.7 14.3L2.5 12L9.7 9.7L12 2.5Z"
           fill="var(--accent)"
@@ -143,7 +145,6 @@ export default function CustomCursor() {
           strokeLinejoin="round"
         />
 
-        {/* Sparkle / blink rays shown briefly when selected/clicked */}
         {sparkling && (
           <g stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round">
             <line x1="4.5" y1="4.5" x2="7.2" y2="7.2" />

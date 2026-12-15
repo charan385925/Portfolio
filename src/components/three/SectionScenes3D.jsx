@@ -11,6 +11,12 @@ const _node = new THREE.Color();
 const _light = new THREE.Color();
 const _black = new THREE.Color('#000000');
 
+function getMotionMultiplier(themeState, osReduced) {
+  if (osReduced || themeState.isStatic) return 0;
+  if (themeState.isReduced || themeState.isProfessional) return 0.35;
+  return 1;
+}
+
 /* =========================================================
    1. HOME SECTION 3D SCENE (Strictly Contained Inside #home)
    Analytical Halo, Wireframe Sphere, 3D Data Bars & Particles
@@ -38,17 +44,17 @@ function HomeSceneContent() {
   const smoothPointer = useRef({ x: 0, y: 0 });
   const barHeights = useMemo(() => [0.55, 0.98, 0.72, 1.32, 0.88], []);
 
-  const particleCount = isLowPower ? 14 : 26;
+  const particleCount = isLowPower ? 14 : 24;
   const { particlePos, linePos } = useMemo(() => {
     const pts = [];
     for (let i = 0; i < particleCount; i++) {
       const angle = (i / particleCount) * Math.PI * 2;
-      const r = 3.1 + (i % 4) * 0.95;
+      const r = 3.3 + (i % 4) * 0.9;
       pts.push(
         new THREE.Vector3(
           Math.cos(angle) * r * 1.4,
           Math.sin(angle) * (r * 0.65),
-          -2.4 - (i % 3) * 1.1
+          -2.6 - (i % 3) * 1.1
         )
       );
     }
@@ -68,9 +74,9 @@ function HomeSceneContent() {
 
   const geos = useMemo(
     () => ({
-      sphere: new THREE.IcosahedronGeometry(1.25, 1),
-      octa: new THREE.OctahedronGeometry(0.62, 0),
-      ring: new THREE.TorusGeometry(3.25, 0.016, 12, 72),
+      sphere: new THREE.IcosahedronGeometry(1.2, 1),
+      octa: new THREE.OctahedronGeometry(0.6, 0),
+      ring: new THREE.TorusGeometry(3.25, 0.015, 12, 72),
       bar: new THREE.BoxGeometry(0.18, 1, 0.18),
     }),
     []
@@ -80,8 +86,9 @@ function HomeSceneContent() {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const { themeConfig, isDark, isProfessional } = themeRef.current;
-    const speedMult = prefersReducedMotion ? 0 : isProfessional ? 0.32 : 1;
+    const tState = themeRef.current;
+    const { themeConfig, isDark, isProfessional } = tState;
+    const speedMult = getMotionMultiplier(tState, prefersReducedMotion);
     const lerpF = Math.min(dt * 6, 1);
 
     _wire.set(themeConfig.threeWire);
@@ -93,7 +100,7 @@ function HomeSceneContent() {
       wireMatRef.current.color.lerp(_wire, lerpF);
       wireMatRef.current.opacity = THREE.MathUtils.lerp(
         wireMatRef.current.opacity,
-        isProfessional ? 0.2 : isDark ? 0.42 : 0.3,
+        isProfessional ? 0.18 : isDark ? 0.34 : 0.24,
         lerpF
       );
     }
@@ -101,7 +108,7 @@ function HomeSceneContent() {
       octaMatRef.current.color.lerp(_metal, lerpF);
       octaMatRef.current.opacity = THREE.MathUtils.lerp(
         octaMatRef.current.opacity,
-        isProfessional ? 0.48 : 0.78,
+        isProfessional ? 0.45 : 0.72,
         lerpF
       );
     }
@@ -120,12 +127,12 @@ function HomeSceneContent() {
     if (dirLightRef.current) dirLightRef.current.color.lerp(_light, lerpF);
 
     if (wireSphereRef.current && speedMult > 0) {
-      wireSphereRef.current.rotation.y += dt * 0.16 * speedMult;
+      wireSphereRef.current.rotation.y += dt * 0.15 * speedMult;
       wireSphereRef.current.rotation.x += dt * 0.06 * speedMult;
     }
     if (octaRef.current && speedMult > 0) {
-      octaRef.current.rotation.y -= dt * 0.22 * speedMult;
-      octaRef.current.rotation.z += dt * 0.1 * speedMult;
+      octaRef.current.rotation.y -= dt * 0.2 * speedMult;
+      octaRef.current.rotation.z += dt * 0.09 * speedMult;
     }
     if (ringRef.current && speedMult > 0) {
       ringRef.current.rotation.z += dt * 0.08 * speedMult;
@@ -142,9 +149,9 @@ function HomeSceneContent() {
       0.045
     );
 
-    if (!isLowPower && !prefersReducedMotion) {
-      camera.position.x = smoothPointer.current.x * (isProfessional ? 0.12 : 0.3);
-      camera.position.y = smoothPointer.current.y * (isProfessional ? 0.08 : 0.2);
+    if (!isLowPower && speedMult > 0) {
+      camera.position.x = smoothPointer.current.x * 0.24 * speedMult;
+      camera.position.y = smoothPointer.current.y * 0.16 * speedMult;
       camera.lookAt(0, 0, -2.5);
     }
   });
@@ -156,39 +163,41 @@ function HomeSceneContent() {
       <directionalLight ref={dirLightRef} position={[5, 6, 4]} intensity={1.15} />
 
       <group>
+        {/* Wireframe sphere strictly in upper-left margin */}
         <mesh
           ref={wireSphereRef}
           geometry={geos.sphere}
-          position={isLowPower ? [-2.2, 2.3, -3.8] : [-4.1, 1.85, -3.1]}
+          position={isLowPower ? [-2.2, 2.35, -3.9] : [-4.3, 1.95, -3.3]}
         >
-          <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.3} />
+          <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.24} />
         </mesh>
 
+        {/* Metallic crystal octahedron on upper-right margin */}
         <mesh
           ref={octaRef}
           geometry={geos.octa}
-          position={isLowPower ? [2.1, 2.4, -3.8] : [4.6, 2.1, -3.4]}
+          position={isLowPower ? [2.1, 2.4, -3.9] : [4.6, 2.1, -3.5]}
         >
           <meshPhysicalMaterial
             ref={octaMatRef}
             metalness={0.68}
             roughness={0.2}
             transparent
-            opacity={0.78}
+            opacity={0.72}
           />
         </mesh>
 
         <mesh
           ref={ringRef}
           geometry={geos.ring}
-          position={[0.2, 0.1, -5.0]}
+          position={[0.2, 0.1, -5.2]}
           rotation={[Math.PI / 3.1, 0.2, 0]}
         >
-          <meshStandardMaterial ref={ringMatRef} transparent opacity={0.24} />
+          <meshStandardMaterial ref={ringMatRef} transparent opacity={0.18} />
         </mesh>
 
         {!isLowPower && (
-          <group ref={barsRef} position={[-4.2, -1.7, -2.5]} rotation={[0.14, 0.48, 0]}>
+          <group ref={barsRef} position={[-4.3, -1.75, -2.6]} rotation={[0.14, 0.48, 0]}>
             {barHeights.map((h, i) => (
               <mesh
                 key={i}
@@ -201,7 +210,7 @@ function HomeSceneContent() {
                   metalness={0.5}
                   roughness={0.25}
                   transparent
-                  opacity={0.45}
+                  opacity={0.38}
                 />
               </mesh>
             ))}
@@ -217,7 +226,7 @@ function HomeSceneContent() {
               itemSize={3}
             />
           </bufferGeometry>
-          <pointsMaterial ref={pointsMatRef} size={0.07} transparent opacity={0.48} sizeAttenuation />
+          <pointsMaterial ref={pointsMatRef} size={0.065} transparent opacity={0.38} sizeAttenuation />
         </points>
         <lineSegments>
           <bufferGeometry>
@@ -228,7 +237,7 @@ function HomeSceneContent() {
               itemSize={3}
             />
           </bufferGeometry>
-          <lineBasicMaterial ref={linesMatRef} transparent opacity={0.14} />
+          <lineBasicMaterial ref={linesMatRef} transparent opacity={0.1} />
         </lineSegments>
       </group>
     </>
@@ -250,44 +259,57 @@ export function Home3DView() {
 }
 
 /* =========================================================
-   2. ABOUT SECTION 3D DATA SCULPTURE (Independent Scene)
-   Interconnected Geodesic Core + Orbiting Data Satellites
+   2. ABOUT SECTION: DATA TRANSFORMATION SCULPTURE
+   Scattered data nodes gradually converging into organized structure
    ========================================================= */
 function AboutSculptureContent() {
   const { themeRef, pointerRef, prefersReducedMotion } = useExhibitionInput();
   const groupRef = useRef();
   const coreRef = useRef();
+  const nodesRef = useRef([]);
   const wireMatRef = useRef();
   const coreMatRef = useRef();
-  const satMatsRef = useRef([]);
+  const nodeMatRef = useRef();
   const strutMatRef = useRef();
+  const phaseRef = useRef(0);
   const smoothMouse = useRef({ x: 0, y: 0 });
 
-  const satPositions = useMemo(
-    () => [
-      [1.45, 0.45, 0.35],
-      [-1.35, -0.45, 0.55],
-      [0.35, 1.35, -0.55],
-      [-0.45, -1.25, -0.45],
-      [0.95, -0.85, 0.75],
-      [-0.85, 0.95, 0.65],
-    ],
-    []
-  );
-
-  const strutPositions = useMemo(() => {
-    const arr = [];
-    satPositions.forEach(([x, y, z]) => {
-      arr.push(0, 0, 0, x, y, z);
+  // Paired (scattered -> structured) positions representing raw data -> insights
+  const nodePairs = useMemo(() => {
+    const structured = [
+      [1.15, 0, 0],
+      [-1.15, 0, 0],
+      [0, 1.15, 0],
+      [0, -1.15, 0],
+      [0, 0, 1.15],
+      [0, 0, -1.15],
+      [0.82, 0.82, 0.82],
+      [-0.82, 0.82, 0.82],
+      [0.82, -0.82, 0.82],
+      [-0.82, -0.82, 0.82],
+      [0.82, 0.82, -0.82],
+      [-0.82, 0.82, -0.82],
+    ];
+    return structured.map((target, idx) => {
+      const angle = idx * 1.37;
+      const spread = 1.65 + (idx % 3) * 0.25;
+      const scattered = [
+        Math.cos(angle) * spread,
+        Math.sin(angle * 1.4) * spread * 0.85,
+        Math.cos(angle * 0.7) * 1.1,
+      ];
+      return {
+        scattered: new THREE.Vector3(...scattered),
+        structured: new THREE.Vector3(...target),
+      };
     });
-    return new Float32Array(arr);
-  }, [satPositions]);
+  }, []);
 
   const geos = useMemo(
     () => ({
-      wireGeo: new THREE.DodecahedronGeometry(0.95, 0),
-      coreGeo: new THREE.TorusKnotGeometry(0.42, 0.12, 64, 10),
-      satGeo: new THREE.BoxGeometry(0.16, 0.16, 0.16),
+      wireGeo: new THREE.OctahedronGeometry(1.15, 0),
+      coreGeo: new THREE.IcosahedronGeometry(0.46, 0),
+      satGeo: new THREE.BoxGeometry(0.13, 0.13, 0.13),
     }),
     []
   );
@@ -296,8 +318,9 @@ function AboutSculptureContent() {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const { themeConfig, isDark, isProfessional } = themeRef.current;
-    const speedMult = prefersReducedMotion ? 0 : isProfessional ? 0.35 : 1;
+    const tState = themeRef.current;
+    const { themeConfig, isDark } = tState;
+    const speedMult = getMotionMultiplier(tState, prefersReducedMotion);
     const lerpF = Math.min(dt * 6, 1);
 
     _wire.set(themeConfig.threeWire);
@@ -306,11 +329,25 @@ function AboutSculptureContent() {
     if (wireMatRef.current) wireMatRef.current.color.lerp(_wire, lerpF);
     if (coreMatRef.current) coreMatRef.current.color.lerp(_metal, lerpF);
     if (strutMatRef.current) strutMatRef.current.color.lerp(_wire, lerpF);
+    if (nodeMatRef.current) {
+      nodeMatRef.current.color.lerp(_wire, lerpF);
+      nodeMatRef.current.emissive.lerp(isDark ? _wire : _black, lerpF);
+    }
 
-    satMatsRef.current.forEach((mat) => {
-      if (!mat) return;
-      mat.color.lerp(_wire, lerpF);
-      mat.emissive.lerp(isDark ? _wire : _black, lerpF);
+    if (speedMult > 0) {
+      phaseRef.current += dt * 0.65 * speedMult;
+    }
+
+    // Converge from scattered (0.15) to structured (1.0) smoothly
+    const convergence = speedMult === 0 ? 1 : Math.sin(phaseRef.current) * 0.42 + 0.58;
+
+    nodePairs.forEach((pair, idx) => {
+      const mesh = nodesRef.current[idx];
+      if (mesh) {
+        mesh.position.lerpVectors(pair.scattered, pair.structured, convergence);
+        mesh.rotation.x += dt * 0.4 * speedMult;
+        mesh.rotation.y += dt * 0.3 * speedMult;
+      }
     });
 
     smoothMouse.current.x = THREE.MathUtils.lerp(
@@ -325,55 +362,47 @@ function AboutSculptureContent() {
     );
 
     if (groupRef.current) {
-      if (speedMult > 0) groupRef.current.rotation.y += dt * 0.24 * speedMult;
-      groupRef.current.rotation.x = smoothMouse.current.y * 0.25;
-      groupRef.current.rotation.z = -smoothMouse.current.x * 0.18;
+      if (speedMult > 0) groupRef.current.rotation.y += dt * 0.22 * speedMult;
+      groupRef.current.rotation.x = smoothMouse.current.y * 0.22;
+      groupRef.current.rotation.z = -smoothMouse.current.x * 0.16;
     }
     if (coreRef.current && speedMult > 0) {
-      coreRef.current.rotation.x -= dt * 0.28 * speedMult;
-      coreRef.current.rotation.y += dt * 0.18 * speedMult;
+      coreRef.current.rotation.y -= dt * 0.25 * speedMult;
     }
   });
 
   return (
     <>
-      <PerspectiveCamera makeDefault position={[0, 0, 4.4]} fov={42} />
-      <ambientLight intensity={0.9} />
+      <PerspectiveCamera makeDefault position={[0, 0, 4.5]} fov={42} />
+      <ambientLight intensity={0.95} />
       <directionalLight position={[4, 5, 4]} intensity={1.2} />
 
       <group ref={groupRef}>
         <mesh geometry={geos.wireGeo}>
-          <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.45} />
+          <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.42} />
         </mesh>
 
         <mesh ref={coreRef} geometry={geos.coreGeo}>
           <meshPhysicalMaterial
             ref={coreMatRef}
-            metalness={0.7}
+            metalness={0.68}
             roughness={0.18}
             transparent
             opacity={0.85}
           />
         </mesh>
 
-        <lineSegments>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              count={strutPositions.length / 3}
-              array={strutPositions}
-              itemSize={3}
-            />
-          </bufferGeometry>
-          <lineBasicMaterial ref={strutMatRef} transparent opacity={0.35} />
-        </lineSegments>
-
-        {satPositions.map((pos, i) => (
-          <mesh key={i} geometry={geos.satGeo} position={pos}>
+        {nodePairs.map((_, i) => (
+          <mesh
+            key={i}
+            ref={(el) => {
+              nodesRef.current[i] = el;
+            }}
+            geometry={geos.satGeo}
+          >
             <meshStandardMaterial
-              ref={(el) => {
-                satMatsRef.current[i] = el;
-              }}
+              ref={i === 0 ? nodeMatRef : undefined}
+              color="#6B88A9"
               metalness={0.55}
               roughness={0.25}
               emissiveIntensity={0.35}
@@ -406,8 +435,7 @@ export function About3DView() {
 }
 
 /* =========================================================
-   3. EDUCATION SECTION 3D JOURNEY TIMELINE (Independent Scene)
-   Ascending Double-Helix Path with Connected Milestone Nodes
+   3. EDUCATION SECTION 3D JOURNEY TIMELINE
    ========================================================= */
 function EducationHelixContent() {
   const { themeRef, prefersReducedMotion } = useExhibitionInput();
@@ -453,8 +481,9 @@ function EducationHelixContent() {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const { themeConfig, isDark, isProfessional } = themeRef.current;
-    const speedMult = prefersReducedMotion ? 0 : isProfessional ? 0.35 : 1;
+    const tState = themeRef.current;
+    const { themeConfig, isDark } = tState;
+    const speedMult = getMotionMultiplier(tState, prefersReducedMotion);
     const lerpF = Math.min(dt * 6, 1);
 
     _wire.set(themeConfig.threeWire);
@@ -469,7 +498,7 @@ function EducationHelixContent() {
     ringMatsRef.current.forEach((m) => m && m.color.lerp(_wire, lerpF));
 
     if (groupRef.current && speedMult > 0) {
-      groupRef.current.rotation.y += dt * 0.28 * speedMult;
+      groupRef.current.rotation.y += dt * 0.25 * speedMult;
     }
   });
 
@@ -537,7 +566,7 @@ export function Education3DView() {
   if (!ctx?.webglOk) return null;
 
   return (
-    <View className="pointer-events-none h-[220px] w-full overflow-hidden sm:h-[260px]">
+    <View className="pointer-events-none h-[210px] w-full overflow-hidden sm:h-[240px]">
       <EducationHelixContent />
     </View>
   );
@@ -545,7 +574,6 @@ export function Education3DView() {
 
 /* =========================================================
    4. CONTACT SECTION 3D DATA NETWORK (Independent Scene)
-   Slowly Rotating Connected 3D Network Constellation
    ========================================================= */
 function ContactNetworkContent() {
   const { themeRef, pointerRef, isLowPower, prefersReducedMotion } =
@@ -589,8 +617,9 @@ function ContactNetworkContent() {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const { themeConfig, isDark, isProfessional } = themeRef.current;
-    const speedMult = prefersReducedMotion ? 0 : isProfessional ? 0.3 : 1;
+    const tState = themeRef.current;
+    const { themeConfig, isDark, isProfessional } = tState;
+    const speedMult = getMotionMultiplier(tState, prefersReducedMotion);
     const lerpF = Math.min(dt * 6, 1);
 
     _wire.set(themeConfig.threeWire);
@@ -626,7 +655,7 @@ function ContactNetworkContent() {
 
     if (groupRef.current) {
       if (speedMult > 0) groupRef.current.rotation.y += dt * 0.16 * speedMult;
-      groupRef.current.rotation.x = smoothMouse.current.y * 0.2;
+      groupRef.current.rotation.x = smoothMouse.current.y * 0.18;
       groupRef.current.rotation.z = -smoothMouse.current.x * 0.12;
     }
   });
@@ -668,7 +697,7 @@ export function Contact3DView() {
   if (!ctx?.webglOk) return null;
 
   return (
-    <View className="pointer-events-none h-[220px] w-full overflow-hidden sm:h-[250px]">
+    <View className="pointer-events-none h-[210px] w-full overflow-hidden sm:h-[240px]">
       <ContactNetworkContent />
     </View>
   );

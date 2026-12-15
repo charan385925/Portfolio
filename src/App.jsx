@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
 import Skills from './components/Skills';
+import DataPlayground from './components/DataPlayground';
 import Projects from './components/Projects';
 import Education from './components/Education';
 import Certifications from './components/Certifications';
@@ -28,6 +29,7 @@ export default function App() {
         <Hero />
         <About />
         <Skills />
+        <DataPlayground />
         <Projects />
         <Education />
         <Certifications />

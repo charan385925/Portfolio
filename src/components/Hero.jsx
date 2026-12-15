@@ -3,19 +3,23 @@ import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { personalInfo } from '../data/portfolio';
+import { useTheme } from '../context/ThemeContext';
 import { Home3DView } from './three/SectionScenes3D';
 
 export default function Hero() {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
+  const { isStatic, isDark } = useTheme();
+  const disableTyping = osReducedMotion || isStatic;
+
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState(
-    prefersReducedMotion ? personalInfo.roles[0] : ''
+    disableTyping ? personalInfo.roles[0] : ''
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [resumeNotice, setResumeNotice] = useState(false);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (disableTyping) {
       setDisplayedText(personalInfo.roles[0]);
       return;
     }
@@ -41,11 +45,11 @@ export default function Hero() {
     }
 
     return () => clearTimeout(timeout);
-  }, [displayedText, isDeleting, roleIndex, prefersReducedMotion]);
+  }, [displayedText, isDeleting, roleIndex, disableTyping]);
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth', block: 'start' });
   };
 
   const handleResumeClick = () => {
@@ -68,42 +72,59 @@ export default function Hero() {
       {/* Section-Bounded Home 3D Scene (scrolls away naturally with #home) */}
       <Home3DView />
 
-      {/* Subtle Diagonal Reference Lines Behind Portrait */}
+      {/* Subtle Scrim Behind Left Text Column to Guarantee WCAG AA Readability */}
+      <div
+        style={{ background: 'var(--hero-scrim)' }}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      />
+
+      {/* Subtle Diagonal Drafting Lines in Light/Pro vs Coordinate Radial Glow in Dark */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 820"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full opacity-[0.09]"
-        >
-          <line
-            x1="760"
-            y1="720"
-            x2="1320"
-            y2="160"
-            stroke="var(--accent)"
-            strokeWidth="12"
-            strokeLinecap="round"
+        {isDark ? (
+          <div
+            style={{
+              background:
+                'radial-gradient(circle at 76% 48%, rgba(102, 153, 255, 0.22) 0%, rgba(18, 28, 44, 0.1) 42%, transparent 70%)',
+            }}
+            className="h-full w-full"
           />
-          <line
-            x1="790"
-            y1="440"
-            x2="1080"
-            y2="150"
-            stroke="var(--accent)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <line
-            x1="1080"
-            y1="790"
-            x2="1420"
-            y2="450"
-            stroke="var(--accent)"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-        </svg>
+        ) : (
+          <svg
+            viewBox="0 0 1440 820"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+            className="h-full w-full opacity-[0.14]"
+          >
+            <line
+              x1="760"
+              y1="720"
+              x2="1320"
+              y2="160"
+              stroke="var(--accent)"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+            <line
+              x1="790"
+              y1="440"
+              x2="1080"
+              y2="150"
+              stroke="var(--accent)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <line
+              x1="1080"
+              y1="790"
+              x2="1420"
+              y2="450"
+              stroke="var(--accent)"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
       </div>
 
       {/* Preserved Two-Column Editorial Hero */}
@@ -120,11 +141,11 @@ export default function Hero() {
 
           {/* Animated Rotating Job Titles */}
           <div
-            className="type-hero-role mt-3 flex min-h-[2.4rem] items-center gap-2 font-display font-normal text-[var(--text-secondary)]"
+            className="type-hero-role mt-3 flex min-h-[2.4rem] items-center gap-2 font-display font-medium text-[var(--text-secondary)]"
             aria-live="polite"
           >
             <span>{displayedText}</span>
-            {!prefersReducedMotion && (
+            {!disableTyping && (
               <span
                 style={{ backgroundColor: 'var(--accent)' }}
                 className="inline-block h-6 w-[2px] animate-pulse"
@@ -137,13 +158,17 @@ export default function Hero() {
             {personalInfo.heroDescription}
           </p>
 
-          {/* Underlined Resume Link & View My Work Link */}
-          <div className="mt-8 flex flex-wrap items-center gap-7">
+          {/* Actions — Underlined Editorial in Light/Pro vs Bento Action Pills in Dark Mode */}
+          <div className="mt-8 flex flex-wrap items-center gap-5 sm:gap-7">
             <button
               type="button"
               onClick={handleResumeClick}
               aria-disabled={!personalInfo.resumeAvailable}
-              className="group inline-flex items-center gap-2 border-b-[1.5px] border-[var(--text-primary)] pb-1 font-display text-base font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className={
+                isDark
+                  ? 'dark-bento-card inline-flex items-center gap-2 px-5 py-2.5 font-display text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
+                  : 'group inline-flex items-center gap-2 border-b-[1.5px] border-[var(--text-primary)] pb-1 font-display text-base font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
+              }
             >
               <span>Download Resume</span>
               {!personalInfo.resumeAvailable && (
@@ -156,7 +181,11 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => scrollTo('projects')}
-              className="editorial-link group gap-2 pb-1 font-display text-base font-medium text-[var(--accent)] transition-colors hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className={
+                isDark
+                  ? 'inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
+                  : 'editorial-link group gap-2 pb-1 font-display text-base font-semibold text-[var(--accent)] transition-colors hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
+              }
             >
               <span>View My Work</span>
               <ArrowRight
@@ -211,6 +240,35 @@ export default function Hero() {
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
           </div>
+
+          {isDark && (
+            <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
+              <div className="dark-bento-card px-3.5 py-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+                  Degree
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                  B.Sc. CS · 7.8
+                </p>
+              </div>
+              <div className="dark-bento-card px-3.5 py-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+                  Focus
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                  SQL · Python
+                </p>
+              </div>
+              <div className="dark-bento-card px-3.5 py-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+                  Status
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                  Grad 2027
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: Completely Static Preserved B&W Cutout Portrait Aligned to Bottom */}

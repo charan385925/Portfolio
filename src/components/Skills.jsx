@@ -1,12 +1,15 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { marqueeTechs, skillCategories } from '../data/portfolio';
+import { RotateCcw, Network } from 'lucide-react';
+import { marqueeTechs, skillCategories, skillConnections } from '../data/portfolio';
+import { useTheme } from '../context/ThemeContext';
 import TechIcon from './TechIcon';
 
 const SkillsUniverse3D = lazy(() => import('./three/SkillsUniverse3D'));
 
 export default function Skills() {
-  const prefersReducedMotion = useReducedMotion();
+  const osReducedMotion = useReducedMotion();
+  const { isStatic, isDark } = useTheme();
   const [marqueePaused, setMarqueePaused] = useState(false);
 
   const allSkillsWithMeta = useMemo(() => {
@@ -27,18 +30,108 @@ export default function Skills() {
     return list;
   }, []);
 
-  const [selectedSkill, setSelectedSkill] = useState(() => allSkillsWithMeta[0]);
+  const [selectedSkill, setSelectedSkill] = useState(null);
 
-  const staticSkillsGrid = (
+  const activeConnectionInfo = selectedSkill
+    ? skillConnections[selectedSkill.name] || {
+        related: [],
+        project: 'Portfolio Toolkit',
+        note: selectedSkill.categoryDescription,
+      }
+    : null;
+
+  const connectedSet = useMemo(() => {
+    if (!activeConnectionInfo) return new Set();
+    return new Set(activeConnectionInfo.related);
+  }, [activeConnectionInfo]);
+
+  const handleSelectByName = (name) => {
+    const found = allSkillsWithMeta.find((s) => s.name === name);
+    if (found) setSelectedSkill(found);
+  };
+
+  const bentoSpans = [
+    'md:col-span-5',
+    'md:col-span-7',
+    'md:col-span-7',
+    'md:col-span-5',
+    'md:col-span-4',
+    'md:col-span-4',
+    'md:col-span-4',
+  ];
+
+  const staticSkillsGrid = isDark ? (
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+      {skillCategories.map((group, idx) => (
+        <motion.div
+          key={group.category}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
+          transition={{ duration: 0.4, delay: idx * 0.04 }}
+          className={`dark-bento-card flex flex-col justify-between p-6 ${
+            bentoSpans[idx % bentoSpans.length]
+          }`}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                {group.category}
+              </h3>
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
+                0{idx + 1}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              {group.description}
+            </p>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            {group.skills.map((skill) => {
+              const isSelected = selectedSkill?.name === skill.name;
+              const isConnected = connectedSet.has(skill.name);
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onClick={() =>
+                    setSelectedSkill({
+                      ...skill,
+                      category: group.category,
+                      categoryDescription: group.description,
+                    })
+                  }
+                  className={`group flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm ${
+                    isSelected
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[0_0_20px_rgba(102,153,255,0.3)]'
+                      : isConnected
+                      ? 'border-[var(--accent)] bg-[var(--bg-primary)] text-[var(--accent)]'
+                      : 'border-[var(--border)] bg-[var(--bg-primary)]/70 text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <TechIcon
+                    iconKey={skill.iconKey}
+                    className="h-4 w-4 transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span>{skill.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  ) : (
     <div className="divide-y divide-[var(--border)]">
       {skillCategories.map((group, idx) => (
         <motion.div
           key={group.category}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.4, delay: idx * 0.03 }}
-          className="grid gap-5 py-7 md:grid-cols-12 md:items-start md:gap-10"
+          className="grid gap-5 py-6 md:grid-cols-12 md:items-start md:gap-10"
         >
           <div className="md:col-span-4">
             <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
@@ -49,27 +142,37 @@ export default function Skills() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-x-7 gap-y-4 md:col-span-8">
-            {group.skills.map((skill) => (
-              <button
-                key={skill.name}
-                type="button"
-                onClick={() =>
-                  setSelectedSkill({
-                    ...skill,
-                    category: group.category,
-                    categoryDescription: group.description,
-                  })
-                }
-                className="group flex items-center gap-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-[15px]"
-              >
-                <TechIcon
-                  iconKey={skill.iconKey}
-                  className="h-5 w-5 transition-transform duration-200 group-hover:scale-110"
-                />
-                <span>{skill.name}</span>
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-x-7 gap-y-3.5 md:col-span-8">
+            {group.skills.map((skill) => {
+              const isSelected = selectedSkill?.name === skill.name;
+              const isConnected = connectedSet.has(skill.name);
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onClick={() =>
+                    setSelectedSkill({
+                      ...skill,
+                      category: group.category,
+                      categoryDescription: group.description,
+                    })
+                  }
+                  className={`group flex items-center gap-2.5 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-[15px] ${
+                    isSelected
+                      ? 'font-bold text-[var(--accent)]'
+                      : isConnected
+                      ? 'text-[var(--text-primary)] underline decoration-[var(--accent)]/60 underline-offset-4'
+                      : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <TechIcon
+                    iconKey={skill.iconKey}
+                    className="h-5 w-5 transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span>{skill.name}</span>
+                </button>
+              );
+            })}
           </div>
         </motion.div>
       ))}
@@ -83,7 +186,7 @@ export default function Skills() {
 
         {/* Section Heading */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={osReducedMotion || isStatic ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.45 }}
@@ -98,12 +201,12 @@ export default function Skills() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
-            Core technologies, analytical tools, and engineering practices across data and software development.
+            Explore the interconnected skills network or browse by analytical and engineering category below.
           </p>
         </motion.div>
 
         {/* Preserved Sliding Technical Toolkit Marquee */}
-        {prefersReducedMotion ? (
+        {osReducedMotion || isStatic ? (
           <div
             className="mb-14 flex flex-wrap gap-x-8 gap-y-4 border-y border-[var(--border)] bg-[var(--surface)]/70 px-4 py-5"
             aria-label="Technologies"
@@ -126,7 +229,11 @@ export default function Skills() {
             onMouseLeave={() => setMarqueePaused(false)}
             onFocus={() => setMarqueePaused(true)}
             onBlur={() => setMarqueePaused(false)}
-            className="relative mb-14 overflow-hidden border-y border-[var(--border)] bg-[var(--surface)]/70 py-5 backdrop-blur-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
+            className={`relative mb-14 overflow-hidden py-5 backdrop-blur-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] ${
+              isDark
+                ? 'dark-bento-card'
+                : 'border-y border-[var(--border)] bg-[var(--surface)]/70'
+            }`}
           >
             <div
               style={{
@@ -163,56 +270,120 @@ export default function Skills() {
           </div>
         )}
 
-        {/* Persistent Interactive 3D Skills Universe (stays mounted across ALL 3 themes — no WebGL destroy/reload!) */}
-        {!prefersReducedMotion && (
-          <div className="mb-14 grid items-center gap-8 lg:grid-cols-12">
+        {/* Interactive 3D Technology Constellation */}
+        {!osReducedMotion && !isStatic && (
+          <div className="mb-14 grid items-stretch gap-6 lg:grid-cols-12">
             <div
               data-cursor="3d"
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 p-2 backdrop-blur-sm lg:col-span-8"
+              className={
+                isDark
+                  ? 'dark-bento-card p-3 lg:col-span-8'
+                  : 'border-y border-[var(--border)] p-2 lg:col-span-8'
+              }
             >
               <Suspense
                 fallback={
-                  <div className="flex h-[370px] items-center justify-center text-sm text-[var(--text-secondary)]">
-                    Loading 3D Skills Universe...
+                  <div className="flex h-[380px] items-center justify-center text-sm text-[var(--text-secondary)]">
+                    Loading 3D Technology Constellation...
                   </div>
                 }
               >
                 <SkillsUniverse3D
                   skills={allSkillsWithMeta}
                   selectedSkill={selectedSkill}
+                  connectedSet={connectedSet}
                   onSelectSkill={setSelectedSkill}
                   fallback={null}
                 />
               </Suspense>
               <p className="pb-2 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                Drag to rotate · Click any orbiting skill to inspect
+                Drag to rotate · Click any node to highlight connected technologies
               </p>
             </div>
 
-            {/* Active Skill Inspector */}
-            <div className="border-l-2 border-[var(--accent)] pl-6 lg:col-span-4">
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                Selected Skill
-              </span>
-              <div className="mt-4 flex items-center gap-3.5">
-                <TechIcon iconKey={selectedSkill.iconKey} className="h-9 w-9" />
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
-                    {selectedSkill.name}
-                  </h3>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    {selectedSkill.category}
+            {/* Connected Skill Inspector */}
+            <div
+              className={
+                isDark
+                  ? 'dark-bento-card p-6 lg:col-span-4'
+                  : 'border-l-2 border-[var(--accent)] p-5 lg:col-span-4 lg:p-6'
+              }
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Technology Constellation</span>
+                </span>
+                {selectedSkill && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkill(null)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+
+              {selectedSkill ? (
+                <div className="mt-4">
+                  <div className="flex items-center gap-3.5">
+                    <TechIcon iconKey={selectedSkill.iconKey} className="h-9 w-9" />
+                    <div>
+                      <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+                        {selectedSkill.name}
+                      </h3>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        {selectedSkill.category}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {activeConnectionInfo.note}
+                  </p>
+
+                  <p className="mt-3 font-mono text-xs text-[var(--text-primary)]">
+                    <span className="text-[var(--accent)]">Associated Work:</span>{' '}
+                    {activeConnectionInfo.project}
+                  </p>
+
+                  {activeConnectionInfo.related.length > 0 && (
+                    <div className="mt-4 border-t border-[var(--border)] pt-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Connected Technologies
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {activeConnectionInfo.related.map((relName) => (
+                          <button
+                            key={relName}
+                            type="button"
+                            onClick={() => handleSelectByName(relName)}
+                            className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                          >
+                            {relName}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-5 space-y-3">
+                  <p className="font-display text-lg font-bold text-[var(--text-primary)]">
+                    Select any technology node
+                  </p>
+                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                    Click a node in the 3D orbit (or any skill below) to highlight its connected tools, database relationships, and portfolio context.
                   </p>
                 </div>
-              </div>
-              <p className="type-body mt-4 text-[var(--text-secondary)]">
-                {selectedSkill.categoryDescription}
-              </p>
+              )}
             </div>
           </div>
         )}
 
-        {/* Accessible Open Category List */}
+        {/* Accessible Static Skills List */}
         {staticSkillsGrid}
       </div>
     </section>

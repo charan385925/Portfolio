@@ -9,9 +9,12 @@ import {
   FileText,
 } from 'lucide-react';
 import { certificationsData } from '../data/portfolio';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Certifications() {
   const prefersReducedMotion = useReducedMotion();
+  const { isStatic, isReduced } = useTheme();
+  const noMotion = Boolean(prefersReducedMotion || isStatic || isReduced);
   const [previewCert, setPreviewCert] = useState(null);
 
   useEffect(() => {
@@ -36,10 +39,10 @@ export default function Certifications() {
         <div className="theme-divider mb-14" aria-hidden="true" />
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={noMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: noMotion ? 0 : 0.5 }}
           className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
         >
           <div className="flex items-baseline gap-3">
@@ -55,14 +58,14 @@ export default function Certifications() {
           </p>
         </motion.div>
 
-        <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        <div className="bento-adaptive divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {certificationsData.map((cert, idx) => (
             <motion.article
               key={cert.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              initial={noMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              transition={{ duration: noMotion ? 0 : 0.5, delay: noMotion ? 0 : idx * 0.08 }}
               className="grid gap-8 py-9 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-3">
@@ -188,9 +191,9 @@ export default function Certifications() {
             aria-labelledby="cert-modal-title"
           >
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+              initial={noMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+              exit={noMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
               onClick={(e) => e.stopPropagation()}
               className="relative flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6"
             >
