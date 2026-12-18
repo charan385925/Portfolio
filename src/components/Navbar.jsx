@@ -7,10 +7,24 @@ import {
   Moon,
   Briefcase,
   Activity,
+  ArrowLeft,
 } from 'lucide-react';
 import { navLinks, personalInfo } from '../data/portfolio';
 import { MOTION_MODES, useTheme } from '../context/ThemeContext';
+import { useRouter } from '../context/RouterContext';
 import ProfileModal from './ProfileModal';
+
+const MOBILE_DRAWER_LINKS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'playground', label: 'Playground' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'education', label: 'Education' },
+  { id: 'certifications', label: 'Certifications' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'contact', label: 'Contact' },
+];
 
 const THEME_OPTIONS = [
   { id: 'light', label: 'Light Mode — Editorial', Icon: Sun },
@@ -21,7 +35,9 @@ const THEME_OPTIONS = [
 const MOTION_ORDER = ['full', 'reduced', 'static'];
 
 export default function Navbar() {
-  const { theme, setTheme, motionMode, setMotionMode, isStatic, isDark } = useTheme();
+  const { theme, setTheme, motionMode, setMotionMode, isStatic, isDark, isMobileViewport } =
+    useTheme();
+  const { pathname, navigate } = useRouter();
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,10 +59,14 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const ids = navLinks.map((l) => l.id);
+    const ids = (isMobileViewport ? MOBILE_DRAWER_LINKS : navLinks).map((l) => l.id);
     const updateActive = () => {
-      const y = window.scrollY + 170;
-      let current = 'home';
+      if (isMobileViewport && pathname === '/') {
+        setActiveSection('home');
+        return;
+      }
+      const y = window.scrollY + 180;
+      let current = isMobileViewport ? 'about' : 'home';
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el && y >= el.offsetTop && y < el.offsetTop + el.offsetHeight) {
@@ -59,10 +79,20 @@ export default function Navbar() {
     updateActive();
     window.addEventListener('scroll', updateActive, { passive: true });
     return () => window.removeEventListener('scroll', updateActive);
-  }, []);
+  }, [isMobileViewport, pathname]);
 
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
+    if (isMobileViewport) {
+      if (id === 'home') {
+        navigate('/');
+        return;
+      }
+      if (pathname !== '/portfolio') {
+        navigate(`/portfolio#${id}`);
+        return;
+      }
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth', block: 'start' });
   };
@@ -89,7 +119,9 @@ export default function Navbar() {
           style={isDark ? { backgroundColor: 'var(--nav-bg)' } : undefined}
           className={
             isDark
-              ? 'mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#818CF8]/30 shadow-[0_14px_40px_-18px_rgba(129,140,248,0.32)] backdrop-blur-xl'
+              ? isMobileViewport
+                ? 'mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[rgba(212,175,119,0.32)] shadow-[0_14px_38px_-16px_rgba(6,78,59,0.45)] backdrop-blur-xl'
+                : 'mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#818CF8]/30 shadow-[0_14px_40px_-18px_rgba(129,140,248,0.32)] backdrop-blur-xl'
               : ''
           }
         >
@@ -101,23 +133,35 @@ export default function Navbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8"
+            className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-2.5 lg:px-8"
           >
-          {/* Left: Stationary Circular Avatar + Logo Name */}
-          <div className="flex items-center gap-3">
-            <button
-              ref={avatarButtonRef}
-              type="button"
-              onClick={() => setProfileOpen(true)}
-              aria-label="Open full-size profile photograph of Tummala Ram Sri Charan"
-              className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            >
-              <img
-                src={personalInfo.avatarImage}
-                alt="Tummala Ram Sri Charan"
-                className="block h-full w-full object-cover object-top"
-              />
-            </button>
+            {/* Left: Optional Mobile Back Button + Stationary Circular Avatar + Logo Name */}
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              {isMobileViewport && pathname === '/portfolio' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/')}
+                  aria-label="Back to Home cover page"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] transition-colors active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+
+              <button
+                ref={avatarButtonRef}
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                aria-label="Open full-size profile photograph of Tummala Ram Sri Charan"
+                className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[var(--border)] transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:h-10 sm:w-10"
+              >
+                <img
+                  src={personalInfo.avatarImage}
+                  alt="Tummala Ram Sri Charan"
+                  style={{ filter: 'none' }}
+                  className="block h-full w-full object-cover object-top"
+                />
+              </button>
 
             <a
               href="#home"
@@ -125,7 +169,7 @@ export default function Navbar() {
                 e.preventDefault();
                 scrollToSection('home');
               }}
-              className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="truncate font-display text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm sm:tracking-[0.12em]"
             >
               {personalInfo.name}
             </a>
@@ -164,8 +208,8 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Right: Motion Mode, 3-Mode Theme Switcher, Resume Download */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right: Motion Mode, 3-Mode Theme Switcher, Mobile Toggle */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Motion Control Button */}
             <button
               type="button"
@@ -240,13 +284,13 @@ export default function Navbar() {
               className="overflow-hidden border-t border-[var(--border)] backdrop-blur-md xl:hidden"
             >
               <div className="mx-auto max-w-7xl px-6 py-5">
-                <ul className="flex flex-col gap-2">
-                  {navLinks.map((link) => {
+                <ul className="flex flex-col gap-1.5">
+                  {(isMobileViewport ? MOBILE_DRAWER_LINKS : navLinks).map((link) => {
                     const isActive = activeSection === link.id;
                     return (
                       <li key={link.id}>
                         <a
-                          href={`#${link.id}`}
+                          href={link.id === 'home' ? '/' : `/portfolio#${link.id}`}
                           onClick={(e) => {
                             e.preventDefault();
                             scrollToSection(link.id);

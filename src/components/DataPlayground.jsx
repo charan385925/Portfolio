@@ -200,8 +200,8 @@ export default function DataPlayground() {
         {isDark ? (
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Dark Mode Left Column: 2x2 Modular KPI Bento Grid + Record Inspector */}
-            <div className="flex flex-col gap-5 lg:col-span-4">
-              <div className="grid grid-cols-2 gap-4">
+            <div className="flex min-w-0 flex-col gap-5 lg:col-span-4">
+              <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:gap-4">
                 {[
                   { label: 'Records', value: String(kpis.count) },
                   {
@@ -282,9 +282,9 @@ export default function DataPlayground() {
             </div>
 
             {/* Dark Mode Right Column: Large Analytical Chart Bento Module */}
-            <BentoTile className="p-6 lg:col-span-8">
-              <div className="mb-5 flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
+            <BentoTile className="p-4 sm:p-6 lg:col-span-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-[var(--text-primary)] sm:text-lg">
                   Research Allocation by Project (Demo)
                 </h3>
                 <span className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/80 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--accent-secondary)]">
@@ -292,10 +292,10 @@ export default function DataPlayground() {
                 </span>
               </div>
 
-              <div className="w-full overflow-x-auto">
+              <div className="w-full">
                 <svg
                   viewBox={`0 0 ${chartW} ${chartH}`}
-                  className="min-w-[500px] w-full"
+                  className="h-auto w-full"
                   role="img"
                   aria-label="Interactive research allocation chart"
                 >
@@ -339,10 +339,10 @@ export default function DataPlayground() {
                         <g
                           key={row.id}
                           tabIndex={0}
+                          onClick={() => setHoveredRow(row)}
                           onMouseEnter={() => setHoveredRow(row)}
                           onMouseLeave={() => setHoveredRow(null)}
                           onFocus={() => setHoveredRow(row)}
-                          onBlur={() => setHoveredRow(null)}
                           className="cursor-pointer focus:outline-none"
                         >
                           <rect
@@ -401,10 +401,10 @@ export default function DataPlayground() {
                           <g
                             key={row.id}
                             tabIndex={0}
+                            onClick={() => setHoveredRow(row)}
                             onMouseEnter={() => setHoveredRow(row)}
                             onMouseLeave={() => setHoveredRow(null)}
                             onFocus={() => setHoveredRow(row)}
-                            onBlur={() => setHoveredRow(null)}
                             className="cursor-pointer focus:outline-none"
                           >
                             <circle
@@ -446,7 +446,7 @@ export default function DataPlayground() {
         ) : (
         <>
         {/* Light & Pro Modes: Clean Open KPI Strip + Split Plane */}
-        <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mb-8 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-4">
           {[
             { label: 'Demo Records', value: String(kpis.count) },
             {
@@ -473,20 +473,20 @@ export default function DataPlayground() {
         {/* Chart + Inspector Split */}
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Interactive Accessible SVG Chart */}
-          <div className="border-y border-[var(--border)] bg-[var(--surface)]/45 p-4 sm:p-6 lg:col-span-8">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="min-w-0 border-y border-[var(--border)] bg-[var(--surface)]/45 p-4 sm:p-6 lg:col-span-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
                 Research Allocation by Project (Demo)
               </h3>
               <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                Hover or focus any data point
+                Tap or hover any data point
               </span>
             </div>
 
-            <div className="w-full overflow-x-auto">
+            <div className="w-full">
               <svg
                 viewBox={`0 0 ${chartW} ${chartH}`}
-                className="min-w-[500px] w-full"
+                className="h-auto w-full"
                 role="img"
                 aria-label="Interactive research allocation chart"
               >
@@ -593,10 +593,10 @@ export default function DataPlayground() {
                         <g
                           key={row.id}
                           tabIndex={0}
+                          onClick={() => setHoveredRow(row)}
                           onMouseEnter={() => setHoveredRow(row)}
                           onMouseLeave={() => setHoveredRow(null)}
                           onFocus={() => setHoveredRow(row)}
-                          onBlur={() => setHoveredRow(null)}
                           className="cursor-pointer focus:outline-none"
                         >
                           <circle

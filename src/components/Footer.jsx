@@ -1,8 +1,10 @@
 import { ArrowUp, Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { navLinks, personalInfo } from '../data/portfolio';
+import { useRouter } from '../context/RouterContext';
 
 export default function Footer() {
+  const { isMobileViewport, pathname, navigate } = useRouter();
   const currentYear = new Date().getFullYear();
 
   const defaultMailtoHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
@@ -18,6 +20,16 @@ export default function Footer() {
   };
 
   const scrollToSection = (id) => {
+    if (isMobileViewport) {
+      if (id === 'home') {
+        navigate('/');
+        return;
+      }
+      if (pathname !== '/portfolio') {
+        navigate(`/portfolio#${id}`);
+        return;
+      }
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -38,7 +50,7 @@ export default function Footer() {
             </p>
           </div>
 
-          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2">
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2.5">
             {navLinks.map((link) => (
               <a
                 key={link.id}
@@ -47,7 +59,7 @@ export default function Footer() {
                   e.preventDefault();
                   scrollToSection(link.id);
                 }}
-                className="editorial-link text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                className="editorial-link py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {link.label}
               </a>

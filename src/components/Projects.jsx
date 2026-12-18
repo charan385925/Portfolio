@@ -1,9 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useState, useMemo } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Eye,
-  X,
   Check,
   Layers,
   Info,
@@ -13,6 +12,7 @@ import { FaGithub } from 'react-icons/fa';
 import { personalInfo, projects } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import BentoTile from './BentoTile';
+import ResponsiveModal from './ResponsiveModal';
 
 const PROJECT_FILTERS = ['All', 'Data & Databases', 'Frontend Web'];
 
@@ -96,22 +96,6 @@ export default function Projects() {
     if (activeFilter === 'All') return projects;
     return projects.filter((p) => p.filterGroup === activeFilter);
   }, [activeFilter]);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    if (selectedProject) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedProject]);
 
   return (
     <section id="projects" className="relative py-20 sm:py-28">
@@ -211,7 +195,7 @@ export default function Projects() {
 
                   {/* Asymmetric Right/Left Details Bento Column (2 stacked micro-tiles) */}
                   <div
-                    className={`flex flex-col gap-5 lg:col-span-5 ${
+                    className={`flex min-w-0 flex-col gap-5 lg:col-span-5 ${
                       isReversed ? 'lg:order-1' : 'lg:order-2'
                     }`}
                   >
@@ -305,7 +289,7 @@ export default function Projects() {
               >
                 <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
                   <div
-                    className={`lg:col-span-7 ${
+                    className={`min-w-0 lg:col-span-7 ${
                       isReversed ? 'lg:order-2' : 'lg:order-1'
                     }`}
                   >
@@ -435,177 +419,149 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* Case Study Modal */}
-      <AnimatePresence>
+      {/* Responsive Project Case Study Modal (Bottom sheet on mobile, centered modal on desktop) */}
+      <ResponsiveModal
+        isOpen={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+        eyebrow={
+          selectedProject
+            ? `Case Study ${selectedProject.number} · ${selectedProject.category}`
+            : ''
+        }
+        title={selectedProject?.title || ''}
+        maxWidth="max-w-3xl"
+        labelledBy="project-modal-title"
+      >
         {selectedProject && (
-          <motion.div
-            initial={isStatic ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={isStatic ? undefined : { opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            style={{ backgroundColor: 'var(--modal-backdrop)' }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-          >
-            <motion.div
-              initial={isStatic ? false : { opacity: 0, scale: 0.96, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={isStatic ? undefined : { opacity: 0, scale: 0.96, y: 14 }}
-              transition={{ duration: 0.24 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl sm:p-8"
-            >
+          <div>
+            <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]">
+              <img
+                src={selectedProject.previewImage}
+                alt={`${selectedProject.title} — ${selectedProject.previewLabel}`}
+                className="max-h-72 w-full object-cover object-top"
+              />
+              <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs text-[var(--text-secondary)]">
+                <span className="font-semibold text-[var(--text-primary)]">Preview Note:</span>{' '}
+                {selectedProject.previewLabel}
+              </div>
+            </div>
+
+            {selectedProject.caseStudy && (
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Overview
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {selectedProject.caseStudy.overview}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Problem Statement
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {selectedProject.caseStudy.problemStatement}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Dataset / Scope
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {selectedProject.caseStudy.datasetScope}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Implementation Approach
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {selectedProject.caseStudy.approach}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    Verified Outcomes
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                    {selectedProject.caseStudy.outcomes}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[var(--border)] py-3 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              {selectedProject.technologies.map((tech, idx) => (
+                <span key={tech} className="inline-flex items-center gap-3">
+                  <span>{tech}</span>
+                  {idx < selectedProject.technologies.length - 1 && (
+                    <span className="text-[var(--border)]">/</span>
+                  )}
+                </span>
+              ))}
+            </div>
+
+            {selectedProject.schemaTables && (
+              <div className="mt-6 space-y-5">
+                <div>
+                  <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                    <Layers className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Relational Schema Entities</span>
+                  </h4>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    {selectedProject.schemaTables.map((tbl) => (
+                      <div
+                        key={tbl.name}
+                        className="border-l-2 border-[var(--accent)] pl-3"
+                      >
+                        <p className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+                          {tbl.name}
+                        </p>
+                        <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                          {tbl.columns.map((col) => (
+                            <li key={col}>{col}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {selectedProject.sampleSql && (
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                      Illustrative Analytical SQL Query
+                    </h4>
+                    <pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
+                      <code>{selectedProject.sampleSql}</code>
+                    </pre>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-7 flex flex-wrap items-center justify-end gap-4 border-t border-[var(--border)] pt-5">
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                aria-label="Close project case study"
-                className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
-                <X className="h-5 w-5" />
+                Close
               </button>
-
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-                Case Study {selectedProject.number} · {selectedProject.category}
-              </span>
-
-              <h3
-                id="project-modal-title"
-                className="mt-2 pr-10 font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl"
+              <a
+                href={selectedProject.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
               >
-                {selectedProject.title}
-              </h3>
-
-              <div className="mt-5 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]">
-                <img
-                  src={selectedProject.previewImage}
-                  alt={`${selectedProject.title} — ${selectedProject.previewLabel}`}
-                  className="max-h-72 w-full object-cover object-top"
-                />
-                <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[var(--text-primary)]">Preview Note:</span>{' '}
-                  {selectedProject.previewLabel}
-                </div>
-              </div>
-
-              {selectedProject.caseStudy && (
-                <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Overview
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {selectedProject.caseStudy.overview}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Problem Statement
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {selectedProject.caseStudy.problemStatement}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Dataset / Scope
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {selectedProject.caseStudy.datasetScope}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Implementation Approach
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {selectedProject.caseStudy.approach}
-                    </p>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Verified Outcomes
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
-                      {selectedProject.caseStudy.outcomes}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[var(--border)] py-3 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                {selectedProject.technologies.map((tech, idx) => (
-                  <span key={tech} className="inline-flex items-center gap-3">
-                    <span>{tech}</span>
-                    {idx < selectedProject.technologies.length - 1 && (
-                      <span className="text-[var(--border)]">/</span>
-                    )}
-                  </span>
-                ))}
-              </div>
-
-              {selectedProject.schemaTables && (
-                <div className="mt-6 space-y-5">
-                  <div>
-                    <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                      <Layers className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                      <span>Relational Schema Entities</span>
-                    </h4>
-                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                      {selectedProject.schemaTables.map((tbl) => (
-                        <div
-                          key={tbl.name}
-                          className="border-l-2 border-[var(--accent)] pl-3"
-                        >
-                          <p className="font-mono text-xs font-semibold text-[var(--text-primary)]">
-                            {tbl.name}
-                          </p>
-                          <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                            {tbl.columns.map((col) => (
-                              <li key={col}>{col}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {selectedProject.sampleSql && (
-                    <div>
-                      <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                        Illustrative Analytical SQL Query
-                      </h4>
-                      <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
-                        <code>{selectedProject.sampleSql}</code>
-                      </pre>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-7 flex flex-wrap items-center justify-end gap-4 border-t border-[var(--border)] pt-5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Close
-                </button>
-                <a
-                  href={selectedProject.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
-                >
-                  <FaGithub className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Repository</span>
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
+                <FaGithub className="h-4 w-4" aria-hidden="true" />
+                <span>Open Repository</span>
+              </a>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </ResponsiveModal>
     </section>
   );
 }

@@ -477,3 +477,50 @@ export const softSkillsData = [
   { title: 'Time Management', icon: 'Clock', emphasis: 'medium' },
   { title: 'Adaptability', icon: 'RefreshCw', emphasis: 'medium' },
 ];
+
+export const verifiedAchievements = [
+  {
+    id: 'anthropic-claude-cert',
+    title: 'Claude Certified Architect - Foundations',
+    issuer: 'Anthropic',
+    date: 'Issued Dec 03, 2026 · Expires Dec 03, 2027',
+    status: 'Verified Credential',
+    summary:
+      'Verified certification from Anthropic recognizing foundational architectural competency in building and designing solutions with Claude.',
+    verifyUrl: 'https://www.credly.com/badges/d7c8e7f6-42ed-4d19-a8ac-a5e250d5462a',
+    fileUrl: '/certificates/claude-certificate.pdf',
+  },
+  {
+    id: 'bits-pilani-cs',
+    title: 'B.Sc. Computer Science — 7.8 CGPA',
+    issuer: 'BITS Pilani, Hyderabad · 2024 — 2027',
+    date: 'August 2024 – August 2027',
+    status: 'Academic Standing',
+    summary:
+      'Developing a strong foundation in computer science fundamentals, DBMS, SQL, Python, OOP, and data analytics with practical project implementation.',
+    verifyUrl: null,
+    fileUrl: null,
+  },
+  {
+    id: 'research-db-architecture',
+    title: 'Research Database System — 5-Table Normalized Schema',
+    issuer: 'Database Management & Data Analytics',
+    date: 'Featured Project 01',
+    status: 'SQL & ER Modeling',
+    summary:
+      'Modeled conceptual ER diagrams into normalized relational tables with primary/foreign keys and documented multi-domain schemas across four system domains.',
+    verifyUrl: 'https://github.com/charan385925/Research-database-project',
+    fileUrl: null,
+  },
+  {
+    id: 'niat-participation',
+    title: 'NIAT Program Certificate of Participation',
+    issuer: 'NIAT · February 2026',
+    date: 'Issued February 2026',
+    status: 'Certificate Pending PDF',
+    summary:
+      'Certificate of Participation awarded by NIAT. Digital PDF copy is pending upload and will be linked once added.',
+    verifyUrl: null,
+    fileUrl: null,
+  },
+];

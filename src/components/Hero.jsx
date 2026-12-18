@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, Sparkles, MapPin, GraduationCap } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { personalInfo } from '../data/portfolio';
+import { personalInfo, aboutContent } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Home3DView } from './three/SectionScenes3D';
+import ResponsiveModal from './ResponsiveModal';
 
 export default function Hero() {
   const osReducedMotion = useReducedMotion();
@@ -17,6 +18,7 @@ export default function Hero() {
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [resumeNotice, setResumeNotice] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
   useEffect(() => {
     if (disableTyping) {
@@ -67,7 +69,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-screen items-stretch overflow-hidden pt-20"
+      className="relative isolate flex min-h-[100dvh] items-stretch overflow-hidden pt-16 sm:pt-20"
     >
       {/* Section-Bounded Home 3D Scene (scrolls away naturally with #home) */}
       <Home3DView />
@@ -127,10 +129,10 @@ export default function Hero() {
         )}
       </div>
 
-      {/* Preserved Two-Column Editorial Hero */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between px-4 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+      {/* Preserved Two-Column Editorial Hero — Vertically Centered Alignment Beside Name & Intro */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between px-4 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8">
         {/* Left Column: Intro, Name, Animated Role, Description & Links */}
-        <div className="my-auto py-12 lg:w-[52%] lg:py-24">
+        <div className="my-auto min-w-0 py-8 sm:py-12 lg:w-[52%] lg:py-16">
           <p className="font-display text-2xl font-normal tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]">
             {personalInfo.greeting}
           </p>
@@ -212,8 +214,8 @@ export default function Hero() {
             )}
           </AnimatePresence>
 
-          {/* Professional Social Links */}
-          <div className="mt-9 flex items-center gap-6">
+          {/* Professional Social Links & Overview Popup Trigger */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-9 sm:gap-6">
             <a
               href={personalInfo.linkedin}
               target="_blank"
@@ -239,31 +241,42 @@ export default function Hero() {
               <span>GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
+
+            <span className="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => setOverviewOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>Overview</span>
+            </button>
           </div>
 
           {isDark && (
-            <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
-              <div className="dark-bento-card px-3.5 py-2.5">
+            <div className="mt-7 grid max-w-lg grid-cols-1 gap-2.5 min-[360px]:grid-cols-3 sm:mt-8 sm:gap-3">
+              <div className="dark-bento-card min-w-0 px-3 py-2.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
                   Degree
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                <p className="mt-0.5 truncate text-xs font-semibold text-[var(--text-primary)]">
                   B.Sc. CS · 7.8
                 </p>
               </div>
-              <div className="dark-bento-card px-3.5 py-2.5">
+              <div className="dark-bento-card min-w-0 px-3 py-2.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
                   Focus
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                <p className="mt-0.5 truncate text-xs font-semibold text-[var(--text-primary)]">
                   SQL · Python
                 </p>
               </div>
-              <div className="dark-bento-card px-3.5 py-2.5">
+              <div className="dark-bento-card min-w-0 px-3 py-2.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
                   Status
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                <p className="mt-0.5 truncate text-xs font-semibold text-[var(--text-primary)]">
                   Grad 2027
                 </p>
               </div>
@@ -271,16 +284,95 @@ export default function Hero() {
           )}
         </div>
 
-        {/* Right Column: Completely Static Preserved B&W Cutout Portrait Aligned to Bottom */}
-        <div className="flex items-end justify-center self-end lg:w-[46%] lg:justify-end">
+        {/* Right Column: Static Preserved B&W Portrait Aligned Directly Beside Name & Professional Details */}
+        <div className="flex items-center justify-center self-center lg:w-[46%] lg:justify-end">
           <img
             src={personalInfo.heroPortrait}
             alt="Black and white portrait of Charan Tummala"
             style={{ filter: 'var(--portrait-filter)' }}
-            className="block max-h-[560px] w-auto max-w-[330px] select-none object-contain object-bottom sm:max-w-[380px] lg:max-h-[calc(100vh-7rem)] lg:max-w-full"
+            className="block max-h-[380px] w-auto max-w-[280px] select-none object-contain object-center sm:max-h-[480px] sm:max-w-[360px] lg:max-h-[540px] lg:max-w-full xl:max-h-[600px]"
           />
         </div>
       </div>
+
+      {/* Home Overview Popup */}
+      <ResponsiveModal
+        isOpen={overviewOpen}
+        onClose={() => setOverviewOpen(false)}
+        eyebrow="PROFESSIONAL OVERVIEW"
+        title={personalInfo.fullName}
+        subtitle={personalInfo.title}
+        labelledBy="home-overview-modal-title"
+      >
+        <div className="space-y-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p>{personalInfo.heroDescription}</p>
+
+          <div>
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+              Role Focus &amp; Core Tracks
+            </h3>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {personalInfo.roles.map((r) => (
+                <span
+                  key={r}
+                  className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]"
+                >
+                  {r}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 sm:grid-cols-2">
+            <div className="flex items-start gap-2.5">
+              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  BITS Pilani, Hyderabad
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  B.Sc. Computer Science · CGPA 7.8
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  {personalInfo.shortLocation}
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {aboutContent.careerInterests}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setOverviewOpen(false);
+                scrollTo('projects');
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90"
+            >
+              <span>Explore Featured Projects</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOverviewOpen(false);
+                scrollTo('contact');
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span>Contact Me</span>
+            </button>
+          </div>
+        </div>
+      </ResponsiveModal>
     </section>
   );
 }

@@ -12,7 +12,7 @@ export default function BentoTile({
   as: Component = 'div',
   ...props
 }) {
-  const { isReduced, isStatic } = useTheme();
+  const { isReduced, isStatic, isMobileViewport } = useTheme();
   const ref = useRef(null);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
   const [rot, setRot] = useState({ x: 0, y: 0 });
@@ -55,7 +55,7 @@ export default function BentoTile({
             }
           : undefined
       }
-      className={`dark-bento-card relative overflow-hidden ${className}`}
+      className={`dark-bento-card relative min-w-0 overflow-hidden ${className}`}
       {...props}
     >
       {/* Localized Mouse Spotlight (only visible inside Bento on hover) */}
@@ -64,7 +64,9 @@ export default function BentoTile({
           aria-hidden="true"
           style={{
             opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(129, 140, 248, 0.14), rgba(96, 165, 250, 0.06) 45%, transparent 72%)`,
+            background: isMobileViewport
+              ? `radial-gradient(320px circle at ${spot.x}% ${spot.y}%, rgba(45, 212, 191, 0.14), rgba(212, 175, 119, 0.08) 45%, transparent 72%)`
+              : `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(129, 140, 248, 0.14), rgba(96, 165, 250, 0.06) 45%, transparent 72%)`,
           }}
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
         />

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { RotateCcw, Network } from 'lucide-react';
+import { RotateCcw, Network, ArrowUpRight } from 'lucide-react';
 import { marqueeTechs, skillCategories, skillConnections } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import TechIcon from './TechIcon';
 import BentoTile from './BentoTile';
+import ResponsiveModal from './ResponsiveModal';
 
 const SkillsUniverse3D = lazy(() => import('./three/SkillsUniverse3D'));
 
@@ -32,6 +33,7 @@ export default function Skills() {
   }, []);
 
   const [selectedSkill, setSelectedSkill] = useState(null);
+  const [skillModalOpen, setSkillModalOpen] = useState(false);
 
   const activeConnectionInfo = selectedSkill
     ? skillConnections[selectedSkill.name] || {
@@ -49,6 +51,13 @@ export default function Skills() {
   const handleSelectByName = (name) => {
     const found = allSkillsWithMeta.find((s) => s.name === name);
     if (found) setSelectedSkill(found);
+  };
+
+  const handleSelectSkillWithMobilePopup = (skillObj, openPopupOnTap = false) => {
+    setSelectedSkill(skillObj);
+    if (openPopupOnTap || (typeof window !== 'undefined' && window.innerWidth < 1024)) {
+      setSkillModalOpen(true);
+    }
   };
 
   const bentoSpans = [
@@ -96,13 +105,13 @@ export default function Skills() {
                     key={skill.name}
                     type="button"
                     onClick={() =>
-                      setSelectedSkill({
+                      handleSelectSkillWithMobilePopup({
                         ...skill,
                         category: group.category,
                         categoryDescription: group.description,
                       })
                     }
-                    className={`group flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm ${
+                    className={`group flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:px-3.5 sm:text-sm ${
                       isSelected
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[0_0_20px_rgba(129,140,248,0.3)]'
                         : isConnected
@@ -152,13 +161,13 @@ export default function Skills() {
                   key={skill.name}
                   type="button"
                   onClick={() =>
-                    setSelectedSkill({
+                    handleSelectSkillWithMobilePopup({
                       ...skill,
                       category: group.category,
                       categoryDescription: group.description,
                     })
                   }
-                  className={`group flex items-center gap-2.5 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-[15px] ${
+                  className={`group flex items-center gap-2.5 text-left text-sm font-medium transition-colors active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-[15px] ${
                     isSelected
                       ? 'font-bold text-[var(--accent)]'
                       : isConnected
@@ -287,7 +296,7 @@ export default function Skills() {
                     skills={allSkillsWithMeta}
                     selectedSkill={selectedSkill}
                     connectedSet={connectedSet}
-                    onSelectSkill={setSelectedSkill}
+                    onSelectSkill={(s) => handleSelectSkillWithMobilePopup(s, false)}
                     fallback={null}
                   />
                 </Suspense>
@@ -311,7 +320,7 @@ export default function Skills() {
                     skills={allSkillsWithMeta}
                     selectedSkill={selectedSkill}
                     connectedSet={connectedSet}
-                    onSelectSkill={setSelectedSkill}
+                    onSelectSkill={(s) => handleSelectSkillWithMobilePopup(s, false)}
                     fallback={null}
                   />
                 </Suspense>
@@ -383,6 +392,15 @@ export default function Skills() {
                         </div>
                       </div>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSkillModalOpen(true)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Open Skill Details</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </div>
                 ) : (
                   <div className="mt-5 space-y-3">
@@ -456,6 +474,15 @@ export default function Skills() {
                         </div>
                       </div>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSkillModalOpen(true)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Open Skill Details</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </div>
                 ) : (
                   <div className="mt-5 space-y-3">
@@ -475,6 +502,56 @@ export default function Skills() {
         {/* Accessible Static Skills List */}
         {staticSkillsGrid}
       </div>
+
+      {/* Interactive Skill Details & Related Experience Popup */}
+      <ResponsiveModal
+        isOpen={Boolean(skillModalOpen && selectedSkill)}
+        onClose={() => setSkillModalOpen(false)}
+        eyebrow={selectedSkill?.category || 'TECHNICAL SKILL'}
+        title={selectedSkill?.name || ''}
+        subtitle={selectedSkill?.categoryDescription || ''}
+        labelledBy="skill-modal-title"
+      >
+        {selectedSkill && activeConnectionInfo && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4">
+              <TechIcon iconKey={selectedSkill.iconKey} className="h-10 w-10 shrink-0" />
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  Applied Experience
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
+                  {activeConnectionInfo.project}
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {activeConnectionInfo.note}
+            </p>
+
+            {activeConnectionInfo.related.length > 0 && (
+              <div className="border-t border-[var(--border)] pt-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  Connected Technologies (Tap to Switch)
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {activeConnectionInfo.related.map((relName) => (
+                    <button
+                      key={relName}
+                      type="button"
+                      onClick={() => handleSelectByName(relName)}
+                      className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95"
+                    >
+                      {relName}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </ResponsiveModal>
     </section>
   );
 }

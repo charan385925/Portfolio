@@ -14,6 +14,7 @@ import { personalInfo } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Contact3DView } from './three/SectionScenes3D';
 import BentoTile from './BentoTile';
+import ResponsiveModal from './ResponsiveModal';
 
 export default function Contact() {
   const osReducedMotion = useReducedMotion();
@@ -27,6 +28,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [openedMailClient, setOpenedMailClient] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
 
   const defaultMailtoHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
     personalInfo.defaultEmailSubject
@@ -114,16 +116,16 @@ ${formData.message.trim()}`;
             Have an opportunity, project idea, or collaboration in mind? I&apos;d love to hear from you.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
             <a
               href={defaultMailtoHref}
-              className="group inline-flex flex-wrap items-center gap-3 font-display text-xl font-bold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-2xl"
+              className="group inline-flex min-w-0 max-w-full flex-wrap items-center gap-2.5 font-display text-base font-bold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] min-[360px]:text-lg sm:gap-3 sm:text-2xl"
             >
               <span className="break-all border-b-[1.5px] border-[var(--accent)]/60 pb-1 transition-colors group-hover:border-[var(--accent)]">
                 {personalInfo.email}
               </span>
               <ArrowRight
-                className="h-5 w-5 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-2"
+                className="h-5 w-5 shrink-0 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-2"
                 aria-hidden="true"
               />
             </a>
@@ -132,7 +134,7 @@ ${formData.message.trim()}`;
               type="button"
               onClick={handleCopyEmail}
               aria-label="Copy email address"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95"
             >
               {copiedEmail ? (
                 <>
@@ -146,6 +148,15 @@ ${formData.message.trim()}`;
                 </>
               )}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setContactModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)] active:scale-95"
+            >
+              <span>All Channels</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </motion.div>
 
@@ -156,7 +167,7 @@ ${formData.message.trim()}`;
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-5"
+            className="min-w-0 lg:col-span-5"
           >
             {isDark ? (
               <div className="flex flex-col gap-5">
@@ -334,7 +345,9 @@ ${formData.message.trim()}`;
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className={isDark ? 'dark-bento-card p-6 sm:p-8 lg:col-span-7' : 'lg:col-span-7'}
+            className={`min-w-0 ${
+              isDark ? 'dark-bento-card p-5 sm:p-8 lg:col-span-7' : 'lg:col-span-7'
+            }`}
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-7">
               <div className="grid gap-7 sm:grid-cols-2">
@@ -489,6 +502,112 @@ ${formData.message.trim()}`;
           </motion.div>
         </div>
       </div>
+
+      {/* Contact Channels & Quick Links Popup */}
+      <ResponsiveModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        eyebrow="07 / CONTACT"
+        title="Direct Channels & Social Links"
+        subtitle={personalInfo.fullName}
+        labelledBy="contact-modal-title"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+              Email Address
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+              <a
+                href={defaultMailtoHref}
+                className="break-all font-display text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent)] sm:text-base"
+              >
+                {personalInfo.email}
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-500" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a
+              href={personalInfo.phoneHref}
+              className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                Phone
+              </span>
+              <span className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+                {personalInfo.phone}
+              </span>
+            </a>
+
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                WhatsApp
+              </span>
+              <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)]">
+                <span>Start Chat</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                LinkedIn
+              </span>
+              <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-primary)]">
+                <span>charan-tummala</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              </span>
+            </a>
+
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                GitHub
+              </span>
+              <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-primary)]">
+                <span>charan385925</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              </span>
+            </a>
+          </div>
+
+          <p className="text-xs text-[var(--text-secondary)]">
+            Location: {personalInfo.location}
+          </p>
+        </div>
+      </ResponsiveModal>
     </section>
   );
 }

@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { GraduationCap, ChevronDown } from 'lucide-react';
+import { GraduationCap, ChevronDown, ArrowUpRight, BookOpen } from 'lucide-react';
 import { educationData } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 import { Education3DView } from './three/SectionScenes3D';
 import BentoTile from './BentoTile';
+import ResponsiveModal from './ResponsiveModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,7 @@ export default function Education() {
   const lineRef = useRef(null);
   const sectionRef = useRef(null);
   const [expanded, setExpanded] = useState(true);
+  const [selectedEdu, setSelectedEdu] = useState(null);
 
   useEffect(() => {
     if (osReducedMotion || isStatic || !lineRef.current || !sectionRef.current) return;
@@ -64,8 +66,8 @@ export default function Education() {
           isDark ? (
             /* Design 2: Asymmetric Bento Academic Grid in Dark Mode */
             <div key={edu.id} className="grid gap-6 lg:grid-cols-12">
-              <div className="flex flex-col gap-5 lg:col-span-5">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
+                <div className="grid grid-cols-1 gap-4 min-[340px]:grid-cols-2">
                   <BentoTile className="p-5">
                     <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
                       Timeline
@@ -103,8 +105,8 @@ export default function Education() {
                 </BentoTile>
               </div>
 
-              <div className="lg:col-span-7">
-                <BentoTile className="flex h-full flex-col justify-between p-6 sm:p-8">
+              <div className="min-w-0 lg:col-span-7">
+                <BentoTile className="flex h-full flex-col justify-between p-5 sm:p-8">
                   <div>
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -126,20 +128,31 @@ export default function Education() {
                   </div>
 
                   <div className="mt-7 border-t border-[var(--border)] pt-5">
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((p) => !p)}
-                      aria-expanded={expanded}
-                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
-                    >
-                      <span>Relevant Coursework</span>
-                      <ChevronDown
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                          expanded ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setExpanded((p) => !p)}
+                        aria-expanded={expanded}
+                        className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                      >
+                        <span>Relevant Coursework</span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-200 ${
+                            expanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEdu(edu)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/80 px-3 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                        <span>Academic Details</span>
+                      </button>
+                    </div>
 
                     <AnimatePresence initial={false}>
                       {expanded && (
@@ -242,20 +255,31 @@ export default function Education() {
 
                   {/* Expandable Coursework Milestone Details (open by default so info never hidden) */}
                   <div className="mt-7 border-t border-[var(--border)] pt-5">
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((p) => !p)}
-                      aria-expanded={expanded}
-                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
-                    >
-                      <span>Relevant Coursework</span>
-                      <ChevronDown
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                          expanded ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setExpanded((p) => !p)}
+                        aria-expanded={expanded}
+                        className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                      >
+                        <span>Relevant Coursework</span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-200 ${
+                            expanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEdu(edu)}
+                        className="editorial-link gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)] hover:text-[var(--text-primary)]"
+                      >
+                        <span>Academic Details</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
 
                     <AnimatePresence initial={false}>
                       {expanded && (
@@ -288,6 +312,67 @@ export default function Education() {
           )
         )}
       </div>
+
+      {/* Academic Details Popup */}
+      <ResponsiveModal
+        isOpen={Boolean(selectedEdu)}
+        onClose={() => setSelectedEdu(null)}
+        eyebrow="05 / ACADEMIC DETAILS"
+        title={selectedEdu?.degree || ''}
+        subtitle={selectedEdu?.institution || ''}
+        labelledBy="education-modal-title"
+      >
+        {selectedEdu && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)]/70 p-4 sm:grid-cols-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  Duration
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+                  {selectedEdu.duration}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  Status
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--accent)]">
+                  {selectedEdu.status}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  Current CGPA
+                </p>
+                <p className="mt-1 font-display text-xl font-bold text-[var(--text-primary)]">
+                  {selectedEdu.cgpa} / 10.0
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {selectedEdu.description}
+            </p>
+
+            <div className="border-t border-[var(--border)] pt-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Coursework &amp; Study Areas
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {selectedEdu.coursework.map((course) => (
+                  <span
+                    key={course}
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]"
+                  >
+                    {course}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </ResponsiveModal>
     </section>
   );
 }

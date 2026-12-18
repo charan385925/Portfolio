@@ -24,7 +24,8 @@ function getMotionMultiplier(themeState, osReduced) {
 function HomeSceneContent() {
   const { themeRef, pointerRef, isLowPower, prefersReducedMotion } =
     useExhibitionInput();
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const isNarrow = size.width < 640;
 
   const wireSphereRef = useRef();
   const octaRef = useRef();
@@ -195,12 +196,12 @@ function HomeSceneContent() {
       <directionalLight ref={dirLightRef} position={[5, 6, 4]} intensity={1.15} />
       <pointLight ref={rimLightRef} position={[-4, 2, -1]} intensity={0.9} />
 
-      <group>
+      <group scale={isNarrow ? 0.84 : 1}>
         {/* Wireframe sphere strictly in upper-left margin */}
         <mesh
           ref={wireSphereRef}
           geometry={geos.sphere}
-          position={isLowPower ? [-2.2, 2.35, -3.9] : [-4.3, 1.95, -3.3]}
+          position={isNarrow ? [-1.95, 2.3, -3.9] : isLowPower ? [-2.2, 2.35, -3.9] : [-4.3, 1.95, -3.3]}
         >
           <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.24} />
         </mesh>
@@ -209,7 +210,7 @@ function HomeSceneContent() {
         <mesh
           ref={octaRef}
           geometry={geos.octa}
-          position={isLowPower ? [2.1, 2.4, -3.9] : [4.6, 2.1, -3.5]}
+          position={isNarrow ? [1.85, 2.35, -3.9] : isLowPower ? [2.1, 2.4, -3.9] : [4.6, 2.1, -3.5]}
         >
           <meshPhysicalMaterial
             ref={octaMatRef}
@@ -297,6 +298,8 @@ export function Home3DView() {
    ========================================================= */
 function AboutSculptureContent() {
   const { themeRef, pointerRef, prefersReducedMotion } = useExhibitionInput();
+  const { size } = useThree();
+  const isNarrow = size.width < 360;
   const groupRef = useRef();
   const coreRef = useRef();
   const nodesRef = useRef([]);
@@ -410,7 +413,7 @@ function AboutSculptureContent() {
       <ambientLight intensity={0.95} />
       <directionalLight position={[4, 5, 4]} intensity={1.2} />
 
-      <group ref={groupRef}>
+      <group ref={groupRef} scale={isNarrow ? 0.86 : 1}>
         <mesh geometry={geos.wireGeo}>
           <meshStandardMaterial ref={wireMatRef} wireframe transparent opacity={0.42} />
         </mesh>
@@ -541,7 +544,7 @@ function EducationHelixContent() {
       <ambientLight intensity={0.9} />
       <directionalLight position={[4, 5, 4]} intensity={1.15} />
 
-      <group ref={groupRef}>
+      <group ref={groupRef} scale={isNarrow ? 0.86 : 1}>
         <lineSegments>
           <bufferGeometry>
             <bufferAttribute
@@ -611,6 +614,8 @@ export function Education3DView() {
 function ContactNetworkContent() {
   const { themeRef, pointerRef, isLowPower, prefersReducedMotion } =
     useExhibitionInput();
+  const { size } = useThree();
+  const isNarrow = size.width < 360;
   const groupRef = useRef();
   const pointsMatRef = useRef();
   const linesMatRef = useRef();
@@ -696,7 +701,7 @@ function ContactNetworkContent() {
   return (
     <>
       <PerspectiveCamera makeDefault position={[0, 0, 4.2]} fov={42} />
-      <group ref={groupRef}>
+      <group ref={groupRef} scale={isNarrow ? 0.86 : 1}>
         <points>
           <bufferGeometry>
             <bufferAttribute

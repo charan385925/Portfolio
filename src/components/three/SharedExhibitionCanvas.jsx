@@ -21,15 +21,43 @@ export default function SharedExhibitionCanvas({ children }) {
   const pointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const onMove = (e) => {
-      pointerRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    const updatePointer = (clientX, clientY) => {
+      if (!window.innerWidth || !window.innerHeight) return;
+      pointerRef.current.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerRef.current.y = -((clientY / window.innerHeight) * 2 - 1);
     };
+
+    const onMove = (e) => updatePointer(e.clientX, e.clientY);
+    const onTouchMove = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
     window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
+    window.addEventListener('touchstart', onTouchMove, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('touchstart', onTouchMove);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
+
+  const [tabHidden, setTabHidden] = useState(
+    typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
+  );
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setTabHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
   const webglOk = isWebGLAvailable() && !contextLost;
+  const pauseLoop = prefersReducedMotion || themeState.isStatic || tabHidden;
 
   return (
     <ExhibitionContext.Provider
@@ -52,7 +80,7 @@ export default function SharedExhibitionCanvas({ children }) {
           <WebGLErrorBoundary fallback={null}>
             <Canvas
               dpr={isLowPower ? [1, 1.25] : [1, 1.5]}
-              frameloop={prefersReducedMotion ? 'demand' : 'always'}
+              frameloop={pauseLoop ? 'demand' : 'always'}
               gl={{
                 alpha: true,
                 antialias: !isLowPower,

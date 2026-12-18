@@ -140,7 +140,8 @@ function SkillsOrbitScene({
 
         const x = (_projVec.x * 0.5 + 0.5) * size.width;
         const y = (-_projVec.y * 0.5 + 0.5) * size.height - 18;
-        const clampedX = Math.max(52, Math.min(size.width - 52, x));
+        const edgePad = Math.min(72, Math.max(46, size.width * 0.21));
+        const clampedX = Math.max(edgePad, Math.min(size.width - edgePad, x));
         const clampedY = Math.max(22, Math.min(size.height - 22, y));
         const depthOrder = Math.max(1, Math.min(20, Math.round((1 - _projVec.z) * 10)));
 
@@ -259,6 +260,29 @@ export default function SkillsUniverse3D({
   const themeRef = useRef(themeState);
   themeRef.current = themeState;
 
+  const containerRef = useRef(null);
+  const [inView, setInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(
+    typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
+  );
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '140px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
   const pausedRef = useRef(false);
   const hoveredNameRef = useRef(null);
   const labelRefs = useRef([]);
@@ -272,8 +296,11 @@ export default function SkillsUniverse3D({
     return fallback || null;
   }
 
+  const pauseLoop = osReducedMotion || themeState.isStatic || !inView || tabHidden;
+
   return (
     <div
+      ref={containerRef}
       onMouseEnter={() => {
         pausedRef.current = true;
       }}
@@ -281,14 +308,20 @@ export default function SkillsUniverse3D({
         pausedRef.current = false;
         hoveredNameRef.current = null;
       }}
-      className="relative h-[380px] w-full overflow-hidden rounded-xl sm:h-[430px]"
+      onTouchStart={() => {
+        pausedRef.current = true;
+      }}
+      onTouchEnd={() => {
+        pausedRef.current = false;
+      }}
+      className="relative h-[320px] w-full overflow-hidden rounded-xl sm:h-[400px] lg:h-[430px]"
       aria-label="Interactive 3D skills constellation"
     >
       <WebGLErrorBoundary fallback={fallback || null}>
         <Canvas
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
-          camera={{ position: [0, 1.4, isMobile ? 8.2 : 6.8], fov: 44 }}
-          frameloop={osReducedMotion || themeState.isStatic ? 'demand' : 'always'}
+          camera={{ position: [0, 1.4, isMobile ? 8.8 : 6.8], fov: 44 }}
+          frameloop={pauseLoop ? 'demand' : 'always'}
           gl={{ alpha: true, antialias: !isMobile }}
           onCreated={({ gl }) => {
             const dom = gl.domElement;
@@ -351,7 +384,7 @@ export default function SkillsUniverse3D({
                 borderColor:
                   isSelected || isConnected ? 'var(--accent)' : 'var(--border)',
               }}
-              className="pointer-events-auto absolute whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="pointer-events-auto absolute max-w-[125px] truncate whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold shadow-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:max-w-none sm:px-2.5 sm:text-[11px]"
             >
               {skill.name}
             </button>
