@@ -10,6 +10,7 @@ import Education from './Education';
 import Certifications from './Certifications';
 import Achievements from './Achievements';
 import SoftSkills from './SoftSkills';
+import ResumeSection from './ResumeSection';
 import Contact from './Contact';
 
 const MOBILE_SECTION_JUMPS = [
@@ -20,6 +21,7 @@ const MOBILE_SECTION_JUMPS = [
   { id: 'education', label: 'Education' },
   { id: 'certifications', label: 'Certifications' },
   { id: 'achievements', label: 'Achievements' },
+  { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -85,6 +87,7 @@ export default function MobilePortfolioPage() {
       <Certifications />
       <Achievements />
       <SoftSkills />
+      <ResumeSection />
       <Contact />
 
       {/* Bottom Back to Home CTA After Contact */}

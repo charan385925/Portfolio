@@ -23,8 +23,9 @@ export const personalInfo = {
     'Hi Charan, I came across your portfolio and would like to connect with you regarding an opportunity.',
   github: 'https://github.com/charan385925',
   linkedin: 'https://www.linkedin.com/in/charan-tummala/',
-  resumeAvailable: false,
+  resumeAvailable: true,
   resumePath: '/resume/Charan_Resume.pdf',
+  resumeLiveUrl: 'https://claude.ai/artifact/8M7vwHChsyS72jjcz6fdPi',
   heroPortrait: '/images/hero-portrait-bw.webp',
   avatarImage: '/images/avatar-suit.webp',
   defaultEmailSubject: 'Career Opportunity | Tummala Ram Sri Charan',
@@ -48,6 +49,7 @@ export const navLinks = [
   { id: 'playground', label: 'Playground' },
   { id: 'projects', label: 'Projects' },
   { id: 'education', label: 'Education' },
+  { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ];
 

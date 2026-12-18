@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Clock, Sparkles, MapPin, GraduationCap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, Sparkles, MapPin, GraduationCap, Download, ExternalLink } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { personalInfo, aboutContent } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
@@ -370,6 +370,25 @@ export default function Hero() {
             >
               <span>Contact Me</span>
             </button>
+            <a
+              href={personalInfo.resumePath}
+              download="Charan_Resume.pdf"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>Resume PDF</span>
+            </a>
+            {personalInfo.resumeLiveUrl && (
+              <a
+                href={personalInfo.resumeLiveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="editorial-link gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--text-primary)]"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Live Resume</span>
+              </a>
+            )}
           </div>
         </div>
       </ResponsiveModal>

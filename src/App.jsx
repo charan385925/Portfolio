@@ -13,6 +13,7 @@ import Projects from './components/Projects';
 import Education from './components/Education';
 import Certifications from './components/Certifications';
 import SoftSkills from './components/SoftSkills';
+import ResumeSection from './components/ResumeSection';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import MobileCoverPage from './components/MobileCoverPage';
@@ -80,6 +81,7 @@ function AppShell() {
             <Education />
             <Certifications />
             <SoftSkills />
+            <ResumeSection />
             <Contact />
           </>
         )}
